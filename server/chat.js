@@ -1,6 +1,6 @@
 // The bridge to the Claude Code command line. Claude Code is the only agent that changes code.
 // One process runs at a time. The server streams its text to the Chat tab.
-import { spawn } from 'node:child_process';
+import { spawn, execFileSync } from 'node:child_process';
 import { ROOT } from './config.js';
 import { getSetting, setSetting, audit } from './db.js';
 
@@ -14,6 +14,18 @@ export class Chat {
     this.queue = []; this.current = null;
     // Jobs that were in progress when the server stopped did not finish.
     db.prepare("UPDATE jobs SET state = 'failed', error = 'The server stopped before the job ended.', ended_at = ? WHERE state IN ('queued', 'running')").run(Date.now());
+  }
+
+  // Safety flags that the installed Claude Code has. "--restricted" keeps the file tools in the repository
+  // and ignores user settings that permit more. An older Claude Code does not have it.
+  flags() {
+    if (!this.safety) {
+      let help = '';
+      try { help = execFileSync(this.cfg.implementor.cmd, ['--help'], { encoding: 'utf8', timeout: 20000, stdio: ['ignore', 'pipe', 'ignore'] }); } catch { /* the command is not installed; the job reports that */ }
+      this.safety = ['--restricted', '--strict-mcp-config'].filter(f => help.includes(f));
+      if (help && !this.safety.includes('--restricted')) console.log('[chat] this Claude Code has no --restricted flag. Update Claude Code for stronger limits on the implementor.');
+    }
+    return this.safety;
   }
 
   history(userId, limit = 200) {
@@ -67,7 +79,7 @@ export class Chat {
     const imp = this.cfg.implementor;
     const key = `chat_session:${job.userId}`;
     const session = mayResume ? getSetting(this.db, key) : null;
-    const args = ['-p', '--output-format', 'stream-json', '--verbose', '--include-partial-messages', '--restricted', '--strict-mcp-config', '--append-system-prompt', SYSTEM,
+    const args = ['-p', '--output-format', 'stream-json', '--verbose', '--include-partial-messages', ...this.flags(), '--append-system-prompt', SYSTEM,
       '--tools', job.write ? imp.writeTools : imp.readTools,
       '--allowedTools', (job.write ? imp.allowed : imp.readTools.split(',')).join(','),
       '--permission-mode', job.write ? 'acceptEdits' : 'default'];
