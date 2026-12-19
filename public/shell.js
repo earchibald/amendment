@@ -111,6 +111,7 @@ function selectTab(name, focus) {
     $('t-' + t).setAttribute('aria-selected', String(on));
     $('t-' + t).tabIndex = on ? 0 : -1;
     $('p-' + t).hidden = !on;
+    if (on && t === 'play' && mounted) askFit();
   }
   if (focus) $('t-' + name).focus();
   if (name === 'rules') loadRules();
@@ -160,6 +161,36 @@ async function mountView(ruleset) {
   const mod = await import(`/rulesets/${ruleset}/view.js`);
   view = await mod.mount($('play-root'), api);
   mounted = ruleset;
+  watchFit();
+}
+// Fit: when the table is taller than the window, scale the Play tab down. Below 70 % the page scrolls instead.
+const FIT_MIN = 0.7;
+let fitFrame = 0, fitNow = '';
+function fit() {
+  fitFrame = 0;
+  const root = $('play-root'), de = document.documentElement;
+  if (!root.offsetParent) return; // another tab shows
+  // Measure the table at its natural size.
+  root.style.zoom = '1'; root.style.setProperty('--play-h', '0px');
+  const top = root.getBoundingClientRect().top + window.scrollY;
+  const need = root.offsetHeight;
+  const avail = window.innerHeight - top;
+  root.style.zoom = ''; root.style.removeProperty('--play-h');
+  const phone = matchMedia('(max-width: 640px)').matches;
+  const z = phone || need <= avail ? 1 : Math.max(FIT_MIN, Math.floor(avail / need * 100) / 100);
+  const h = phone ? 0 : Math.floor(avail / z);
+  const key = z + ':' + h;
+  if (key === fitNow) return;
+  fitNow = key;
+  if (z === 1) de.style.removeProperty('--fit'); else de.style.setProperty('--fit', String(z));
+  de.style.setProperty('--play-h', h + 'px');
+}
+function askFit() { if (!fitFrame) fitFrame = requestAnimationFrame(fit); }
+function watchFit() {
+  window.addEventListener('resize', askFit);
+  const page = $('play-root').firstElementChild;
+  if (window.ResizeObserver) { const ro = new ResizeObserver(askFit); if (page) ro.observe(page); ro.observe($('strip')); ro.observe($('p-play')); }
+  askFit();
 }
 let syncing = null;
 function resync() {
