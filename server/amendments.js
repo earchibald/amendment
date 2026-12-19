@@ -127,6 +127,16 @@ export class Amendments {
     return { ok: true };
   }
 
+  // An administrator made the change by another way, for example in a Claude Code session.
+  resolve(userId, id, note) {
+    const a = this.get(id);
+    if (!a || !['failed', 'accepted'].includes(a.state) || a.busy) return { error: 'This amendment cannot be marked as done now.' };
+    a.state = 'done'; a.result = { ruleset: this.rulesets.active().ruleset, summary: clean(note, 600) || 'Marked as done by an administrator. The change was made outside the implementation job.' };
+    this.save(a, userId);
+    audit(this.db, userId, 'amendment.resolve', `amendment ${id}`);
+    return { ok: true };
+  }
+
   final(a) { return a.proposals[a.proposals.length - 1]; }
 
   async accepted(userId, id) {

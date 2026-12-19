@@ -4,7 +4,7 @@ This document tracks the game as it changes. Git holds the version history of th
 
 - Game: a local web service. `README.md` gives the start command. Games 1 to 34 were played on a Claude artifact page.
 - Rule texts in force: `rulesets/<n>/rules.json` of the active ruleset. The Rules tab of the service shows them.
-- Current version: **0.34.4**
+- Current version: **0.34.5**
 - Current ruleset: **33**
 
 ## Version scheme
@@ -452,3 +452,4 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | 0.34.2 | 33 | 2026-12-19 | The table fits the browser window (T48). Tooltips (T49). Text marks for towers and markets, and the build commit in the version line (T50). No rule change. |
 | 0.34.3 | 33 | 2026-12-19 | Feedback on an open amendment in the strip, with a Details panel and notices (T51). No rule change. |
 | 0.34.4 | 33 | 2026-12-19 | Players and seats (T52): seat selection, player types, a record for each player and each pair. Server 1.1.0. No rule change. |
+| 0.34.5 | 33 | 2026-12-19 | An administrator can mark a failed or accepted amendment as done, when the change was made outside the implementation job. No rule change. |

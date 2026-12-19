@@ -1,6 +1,6 @@
 {
   "ruleset": 33,
-  "version": "0.34.4",
+  "version": "0.34.5",
   "title": "The merchant and the market (§29)",
   "engine": "engine.js",
   "view": "view.js",

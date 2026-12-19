@@ -128,6 +128,7 @@ export async function createApp(overrides = {}) {
   on('POST', '/api/v1/amendments/:id/decide', {}, c => (mine(c) ? act(amendments.decide(c.s.user.id, +c.params.id, c.body.accept === true, c.body.reason)) : { code: 404, error: 'Not found.' }));
   on('POST', '/api/v1/amendments/:id/retry', {}, c => (mine(c) ? act(amendments.retry(c.s.user.id, +c.params.id)) : { code: 404, error: 'Not found.' }));
   on('POST', '/api/v1/amendments/:id/waive', {}, c => (mine(c) ? act(amendments.waive(c.s.user.id, +c.params.id)) : { code: 404, error: 'Not found.' }));
+  on('POST', '/api/v1/amendments/:id/resolve', admin, c => (mine(c) ? act(amendments.resolve(c.s.user.id, +c.params.id, c.body.note)) : { code: 404, error: 'Not found.' }));
   on('POST', '/api/v1/amendments/:id/implement', admin, c => { if (!mine(c)) return { code: 404, error: 'Not found.' }; amendments.implement(c.s.user.id, +c.params.id); return { ok: true }; });
 
   /* ---------- Rules ---------- */
