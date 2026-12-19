@@ -59,6 +59,7 @@ If the amendment text permits two readings, select the smaller change, implement
 
 ## Limits
 
+- The server loads each engine one time. Do not change `engine.js` of a ruleset that is active or was active. A correction to rule code is a new ruleset.
 - Do not change `server/` or `public/` for a rule change. Change them only for a technical input that needs it, and say so. A changed server needs a restart by the administrator.
 - A change of the database needs a new numbered file in `server/migrations/`. Never edit an applied migration.
 - Do not add dependencies without a request. The service uses Node only.

@@ -67,7 +67,7 @@ export class Chat {
     const imp = this.cfg.implementor;
     const key = `chat_session:${job.userId}`;
     const session = mayResume ? getSetting(this.db, key) : null;
-    const args = ['-p', '--output-format', 'stream-json', '--verbose', '--include-partial-messages', '--append-system-prompt', SYSTEM,
+    const args = ['-p', '--output-format', 'stream-json', '--verbose', '--include-partial-messages', '--restricted', '--strict-mcp-config', '--append-system-prompt', SYSTEM,
       '--tools', job.write ? imp.writeTools : imp.readTools,
       '--allowedTools', (job.write ? imp.allowed : imp.readTools.split(',')).join(','),
       '--permission-mode', job.write ? 'acceptEdits' : 'default'];

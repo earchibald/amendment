@@ -479,7 +479,7 @@ $('chat-form').addEventListener('submit', async e => {
   if (!text) return;
   $('chat-text').value = '';
   const r = await post('/chat', { text, write: $('chat-write').checked });
-  if (!r.ok) { toast(r.error); $('chat-text').value = text; }
+  if (!r.ok) { toast(r.error); $('chat-text').value = text; } else $('chat-write').checked = false; // the permission is for one message
 });
 $('chat-text').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('chat-form').requestSubmit(); } });
 $('chat-stop').addEventListener('click', () => post('/chat/stop'));

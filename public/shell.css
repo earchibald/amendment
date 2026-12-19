@@ -54,8 +54,8 @@ button, input, textarea, select { font: inherit; color: inherit; }
 #play-root .page { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "table"; padding-top: 8px; }
 .loading { padding: 40px 16px; color: var(--muted); text-align: center; }
 .strip { margin: 8px 16px 0; padding: 8px 14px; border: 1px solid var(--line); border-left: 4px solid var(--brass); border-radius: 10px; background: var(--panel); display: flex; gap: 10px 14px; align-items: center; flex-wrap: wrap; font-size: 15px; }
-.spin { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--brass); border-right-color: transparent; display: inline-block; animation: spin 1s linear infinite; vertical-align: -1px; margin-right: 8px; }
-@keyframes spin { to { transform: rotate(360deg); } }
+.spin { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--brass); border-right-color: transparent; display: inline-block; animation: shell-spin 1s linear infinite; vertical-align: -1px; margin-right: 8px; }
+@keyframes shell-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .spin { animation: none; border-right-color: var(--brass); } }
 
 /* Result and amendment panel (drawn inside the table of the ruleset) */
@@ -115,6 +115,7 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .chat-list li code { background: rgba(0,0,0,.09); padding: 0 4px; border-radius: 4px; font-size: 13px; }
 .chat-list li table { border-collapse: collapse; font-size: 14px; } .chat-list li td, .chat-list li th { border: 1px solid rgba(0,0,0,.2); padding: 3px 7px; }
 .chat-list li .tools { font-size: 12.5px; opacity: .75; margin: 6px 0 0; padding: 0; list-style: none; font-family: ui-monospace, Menlo, monospace; }
+.chat-list li .tools li { padding: 0; max-width: none; border-radius: 0; }
 .chat-state { margin: 0; min-height: 1.4em; color: var(--muted); font-size: 14px; }
 .chat-form { display: grid; gap: 8px; }
 .chat-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
@@ -131,6 +132,14 @@ button, input, textarea, select { font: inherit; color: inherit; }
   .who { display: none; }
   .doc, .chat { padding: 10px 8px; }
   .chat-list { max-height: calc(100dvh - 300px); }
+  /* On a phone, the table and the tabs fit on one screen. Sound and suit colours are in Settings. */
+  #play-root .page { padding: 4px 8px 8px; gap: 4px; }
+  #play-root .head .actions .btn { padding: 2px 12px; font-size: 14px; }
+  #play-root #btn-sound, #play-root #btn-four { display: none; }
+  #play-root .table { min-height: calc(100dvh - 92px); }
+  .strip { margin: 4px 8px 0; padding: 6px 10px; font-size: 14px; }
 }
 /* Card marks in the rules: the view draws them over a card, the rules print them in a line. */
 .sheet dt .fx { position: static; display: inline-grid; vertical-align: -3px; --cw: 62px; color: #fff; }
+/* A long proposal scrolls inside its box, so the buttons stay near. */
+.amend blockquote { max-height: 38dvh; overflow-y: auto; }
