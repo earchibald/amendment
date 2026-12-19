@@ -1,0 +1,29 @@
+{
+  "permissions": {
+    "defaultMode": "acceptEdits",
+    "allow": [
+      "Bash(npm test:*)",
+      "Bash(npm run sim:*)",
+      "Bash(node tools/sim.js:*)",
+      "Bash(node --test:*)",
+      "Bash(node --check:*)",
+      "Bash(node --disable-warning=ExperimentalWarning --test:*)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(git show:*)",
+      "Bash(git branch:*)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(git fetch:*)",
+      "Bash(git pull --ff-only:*)",
+      "Bash(ls:*)",
+      "Bash(wc:*)",
+      "Bash(sqlite3 -readonly data/amendment.db:*)",
+      "Bash(curl -s http://localhost:8787/api/v1/meta)",
+      "Bash(lsof -i :8787)",
+      "Bash(cp -r rulesets/:*)",
+      "Bash(mkdir:*)"
+    ]
+  }
+}

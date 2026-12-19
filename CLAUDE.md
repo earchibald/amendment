@@ -18,6 +18,8 @@ Write all prose in the style of ASD-STE100 Simplified Technical English: one ide
 | `tools/sim.js` | Headless simulation. It is also the activation gate. | Seldom |
 | `test/` | Tests for the engine, auth and API | With each change |
 | `server/players.js` | Players, seats and the tracking of each player and pair | Rare |
+| `docs/HANDOFF.md` | The state of the work and the open points, for the next session | Each session |
+| `tools/browser/` | Browser checks that need Playwright | Rare |
 | `docs/EVOLUTION.md` | The versioned record of the game | Each amendment |
 | `data/` | Database, backups, local config. Not in git. Do not read or change it. | Never by you |
 
@@ -57,6 +59,17 @@ The view exports `mount(root, api)` and returns `{ snapshot(view), step(step), p
 9. Do not activate the ruleset yourself. The server runs the gate and activates it after you end.
 
 If the amendment text permits two readings, select the smaller change, implement it, and say which reading you used. If you cannot implement it without a decision from the players, change nothing and ask in your answer.
+
+## A change to the server or the shell
+
+Some amendments and requests change no rule and no ruleset view, for example seats, accounts, settings or the amendment procedure.
+
+1. Change `server/` and `public/`. Add a numbered migration when the stored data changes shape, or convert old data on read as `server/players.js` does.
+2. Add or change a test in `test/api.test.js`.
+3. Raise the patch version in the three files of the active ruleset. Raise `SERVER_VERSION` in `server/config.js` when the API or the stored data changes.
+4. Add a `T` row and a version history row to `docs/EVOLUTION.md`.
+5. Run `npm test` and `node tools/sim.js <n> 300`.
+6. Commit with a message of the form `<version>: <short title>`. The server needs a restart for a change in `server/`.
 
 ## Limits
 
