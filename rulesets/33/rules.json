@@ -1,0 +1,311 @@
+{
+ "ruleset": 33,
+ "version": "0.34.1",
+ "rules": [
+  {
+   "id": "§1",
+   "html": "The game ends when a player discards all their cards. The player with more points then wins (§24)."
+  },
+  {
+   "id": "§2",
+   "html": "To begin, shuffle the two jokers, the two thieves (§25), the two builders (§26) and the two merchants (§29) into the 52 cards. Deal 15 cards to each player. The other 30 cards form the blind draw deck, face down, and no player sees them."
+  },
+  {
+   "id": "§3",
+   "html": "The winner may make one change: a new rule, a technical or design input, or a change to or removal of an existing rule."
+  },
+  {
+   "id": "§4",
+   "html": "The loser has one objection per game. The objection rejects the first proposal. The winner then makes a second proposal, which stands."
+  },
+  {
+   "id": "§5",
+   "html": "A discard must match the top card of the discard pile in suit or in rank. A player who cannot discard must pick up the top 2 cards of the discard pile and 1 card from the blind draw deck."
+  },
+  {
+   "id": "§6",
+   "html": "A player who discards a card of the same rank as the top card takes another turn."
+  },
+  {
+   "id": "§7",
+   "html": "After a pick-up, the rest of the discard pile goes to the blind draw deck. The deck is then shuffled."
+  },
+  {
+   "id": "§8",
+   "html": "An ace is wild. A player can discard an ace on any card."
+  },
+  {
+   "id": "§9",
+   "html": "A player receives one green gem <i class=\"gem green\" aria-hidden=\"true\"></i> for each extra turn and one blue gem <i class=\"gem blue\" aria-hidden=\"true\"></i> for each game won. Gems persist over games. The game screen shows the tallies."
+  },
+  {
+   "id": "§10",
+   "html": "A player who must pick up can pay 5 green gems instead. The player then takes no cards, the pile stays, and the turn ends."
+  },
+  {
+   "id": "§11",
+   "html": "A player can spend one blue gem to flip a coin. On heads, the opponent takes the top 5 cards of the pile. On tails, the player who spent the gem takes the top 2 cards. If the pile holds fewer cards, the player takes all of them."
+  },
+  {
+   "id": "§12",
+   "html": "The loser of a game receives 3 green gems."
+  },
+  {
+   "id": "§13",
+   "html": "A Jack-Queen-King flush is three cards: the jack, the queen and the king of one suit, all in one hand. On their turn, the player can set the three cards aside in place of a discard. The player then chooses one number from 2 to 10, and the cards of that number are also wild."
+  },
+  {
+   "id": "§14",
+   "html": "When a player discards a queen, the discard pile reverses. The bottom card becomes the top card, and the next discard must match it."
+  },
+  {
+   "id": "§15",
+   "html": "When a player discards a 2, the opponent must take the bottom card of the discard pile."
+  },
+  {
+   "id": "§16",
+   "html": "When a player discards a king, the opponent misses their next turn."
+  },
+  {
+   "id": "§17",
+   "html": "When a player discards a jack, the player with more cards gives one card of their choice to the other player."
+  },
+  {
+   "id": "§18",
+   "html": "The loser of a game starts the next game with 3 cards fewer. Those 3 cards go to the blind draw deck."
+  },
+  {
+   "id": "§19",
+   "html": "The cards set aside form a blind draw deck. When cards are added to the deck, the deck is shuffled. On their turn, a player may draw 4 cards from the deck in place of a discard or a pick-up."
+  },
+  {
+   "id": "§20",
+   "html": "Two jokers are in the game. They are shuffled in before the deal (§2). The winner of the first game in which a joker is played determines what the joker does. Claude won that game, game 24, and adopted the wheel that the user designed."
+  },
+  {
+   "id": "§21",
+   "html": "When a player discards the joker, a wheel of 8 results spins. Four results are good for that player: the opponent draws 3 cards from the deck, the opponent takes 2 cards at random from the hand of the player, the player plays again, or the player receives 3 points. Three results are neutral: each player receives 1 point, each player draws 1 card from the deck, or the players swap hands. One result is bad: the player draws 3 cards from the deck."
+  },
+  {
+   "id": "§22",
+   "html": "On their turn, a player can pay 10 green gems. The opponent then draws 2 cards from the blind draw deck. The payment does not end the turn."
+  },
+  {
+   "id": "§23",
+   "html": "If a player loses 3 games in a row, a wall stands in front of their hand in the next game. Each card that would enter that hand has 1 chance in 2 to be rejected. A rejected card goes to the blind draw deck, and the deck is shuffled. The wall lasts for one game."
+  },
+  {
+   "id": "§24",
+   "html": "Points decide the winner of a game. The first player to discard all their cards receives 10 points. A Jack-Queen-King flush gives 3 points. A coin flip gives 2 points to the player who flips on heads, and 1 point to the opponent on tails. A queen that reverses the pile, a 2 that moves the bottom card and a king that makes the opponent miss a turn each give 1 point. The wheel can also give points (§21)."
+  },
+  {
+   "id": "§25",
+   "html": "The game has one thief for each player, so two thieves. They are shuffled in before the deal (§2). A thief matches any card, and any card can follow it. When a player discards a thief, that player takes up to 3 points from the opponent."
+  },
+  {
+   "id": "§26",
+   "html": "The game has one builder for each player, so two builders. On their turn, a player who holds a builder can pay 3 green gems to build a tower on their side. The builder is then out of the game and shows in the graveyard. While a tower stands, each award of points to its owner is 1 point higher."
+  },
+  {
+   "id": "§27",
+   "html": "When the game ends, the player who still holds cards loses 2 points for each joker, thief or builder in their hand. A score does not go below 0."
+  },
+  {
+   "id": "§28",
+   "html": "When a player discards a thief and the opponent has a tower, the thief knocks down one tower of the opponent and takes no points. When the opponent has no tower, the thief takes up to 3 points (§25)."
+  },
+  {
+   "id": "§29",
+   "html": "The game has one merchant for each player, so two merchants. On their turn, a player can play a merchant at no cost and choose one rank from ace to king. The merchant is then out of the game, and a market stands on it on the side of that player. While the market stands, each card of that rank that the player discards on the same suit gives 1 extra point. When the player discards it on the same rank, the player draws 1 card from the draw deck and still takes the extra turn."
+  }
+ ],
+ "defaults": [
+  {
+   "id": "D1",
+   "html": "A coin flip selects the player who discards first."
+  },
+  {
+   "id": "D2",
+   "html": "Players alternate turns."
+  },
+  {
+   "id": "D3",
+   "html": "On a turn, a player discards one card or, under §5, picks up cards."
+  },
+  {
+   "id": "D4",
+   "html": "You see your cards. You do not see Claude's cards."
+  },
+  {
+   "id": "D5",
+   "html": "The deck is shuffled before the deal."
+  },
+  {
+   "id": "D6",
+   "html": "On an empty discard pile, any card is a legal discard."
+  },
+  {
+   "id": "D7",
+   "html": "A pick-up ends the turn."
+  },
+  {
+   "id": "D8",
+   "html": "If the pile holds fewer than 2 cards, the player picks up all of them. If the deck is empty, the player picks up the top 3 cards of the pile. The other player does not see the card from the deck. The deck card is taken before the rest of the pile goes to the deck."
+  },
+  {
+   "id": "D9",
+   "html": "A discard on an empty pile is not a rank match. An extra turn is a full turn, with the pick-up duty of §5."
+  },
+  {
+   "id": "D10",
+   "html": "A game that reaches 400 discards ends as a draw. A draw gives no amendment."
+  },
+  {
+   "id": "D11",
+   "html": "The card after an ace must match the ace in suit or in rank, or be an ace. An ace on an ace is a rank match."
+  },
+  {
+   "id": "D12",
+   "html": "The gem count started at zero with ruleset 7. The server stores the gems for each account."
+  },
+  {
+   "id": "D13",
+   "html": "A player flips the coin only on their own turn and only when the pile holds a card. The flip does not end the turn. A coin flip is not a pick-up, so §7 does not apply and the rest of the pile stays."
+  },
+  {
+   "id": "D14",
+   "html": "A Jack-Queen-King flush ends the turn. The three cards leave the game. The chosen number is wild for both players until the game ends. A player who sets aside their last cards wins."
+  },
+  {
+   "id": "D15",
+   "html": "A queen must match the top card before the pile reverses. A queen on a queen is a rank match first, and the pile then reverses. A pile of one card does not change. The page shows the bottom card of the pile."
+  },
+  {
+   "id": "D16",
+   "html": "A 2 must match the top card first. The opponent takes the bottom card and the rest of the pile stays. If the pile holds only the 2, the opponent takes no card. A 2 that is the last card of a player wins."
+  },
+  {
+   "id": "D17",
+   "html": "A king must match the top card first. The player who discards a king plays again at once. That turn is a full turn, with the pick-up duty of §5. A king on a king is a rank match and gives one more turn, not two. A king gives no green gem."
+  },
+  {
+   "id": "D18",
+   "html": "A jack must match the top card first. The cards are counted after the jack leaves the hand. With equal hands, the jack has no effect. The card is given before the next turn starts. A jack in a Jack-Queen-King flush is set aside, so it has no effect."
+  },
+  {
+   "id": "D19",
+   "html": "The loser starts with 12 cards and the winner with 15. The deck then holds 33 cards. A draw keeps the hand sizes of the game before it. The server stores the name of the last loser. The first game under §18 counts the user as the loser of game 18."
+  },
+  {
+   "id": "D20",
+   "html": "A draw from the deck ends the turn. The pile stays, because a draw is not a pick-up. If the deck holds fewer than 4 cards, the player draws all of them. An empty deck gives no draw. A player does not see the cards that the other player draws."
+  },
+  {
+   "id": "D21",
+   "html": "Each joker spins the wheel when a player discards it. A player can discard the joker on any card, and any card can follow it. Each result of the wheel has 1 chance in 8. A joker that is the last card of a player wins, with no spin. A player who gives 2 cards keeps at least 1 card. After a swap, Claude knows your hand, because it held those cards."
+  },
+  {
+   "id": "D22",
+   "html": "A player can make the payment of §22 only when the deck holds a card. If the deck holds 1 card, the opponent draws that card. A player can make the payment more than one time in a turn. The page asks you to confirm, because you cannot undo the payment."
+  },
+  {
+   "id": "D23",
+   "html": "The wall acts on each card that would enter the hand after the deal, from any source. This includes a draw that the player selects. It does not act on a swap of hands. After the game with the wall, the count of losses starts again at 0. A game that ends as a draw does not change the count."
+  },
+  {
+   "id": "D24",
+   "html": "Each game starts with 0 points for each player. The player with no cards can lose the game, if the opponent has more points. If the points are equal when the game ends, the player who discarded all their cards wins. A card gives its points only when its effect occurs. The values are a first balance and can change. A game that reaches 400 discards is a draw and gives no points."
+  },
+  {
+   "id": "D27",
+   "html": "If the opponent holds fewer than 3 points, the thief takes all of them. A thief that is the last card of a player takes its points first, and the player then receives the 10 points of the last card. A thief gives no extra turn."
+  },
+  {
+   "id": "D28",
+   "html": "A build ends the turn. The tower stands until the game ends. Two towers of one player add 2 points to each award. A tower does not change the 10 points of the last card or the points that a thief takes. A player can also discard a builder without payment: it then matches any card, any card can follow it, and no tower stands. The graveyard also shows the cards of each Jack-Queen-King flush."
+  },
+  {
+   "id": "D29",
+   "html": "A merchant does not go on the discard pile, so a player can play it on any of their turns. The play ends the turn. Each discard of a market card that is not a rank match counts as the same suit: a suit match, a wild card, a first discard or a card on a joker, thief or builder. The market stands until the game ends, and a thief does not knock it down. A tower also adds its point to the market point. A merchant in hand at the end of the game costs no points under §27."
+  }
+ ],
+ "note": "The defaults fill gaps in the rules. They are not rules, and a winner can replace them. Claude plays from public information only, and it does not count cards. It has a rough memory of the cards that were shown. After Claude wins a game, it plays the next game with less skill: one move in three is a random legal move.",
+ "controls": [
+  {
+   "term": "<kbd>←</kbd> <kbd>→</kbd>",
+   "html": "Move along your hand"
+  },
+  {
+   "term": "<kbd>Home</kbd> <kbd>End</kbd>",
+   "html": "Go to the first or last card"
+  },
+  {
+   "term": "<kbd>Enter</kbd> <kbd>Space</kbd>",
+   "html": "Discard the selected card, or press the pick-up button"
+  },
+  {
+   "term": "<span class=\"fx\" aria-hidden=\"true\"><i class=\"f-wild\">★</i></span> Wild",
+   "html": "An ace, or a number that a flush made wild. It matches any card."
+  },
+  {
+   "term": "<span class=\"fx\" aria-hidden=\"true\"><i class=\"f-reverse\">⇅</i></span> Queen",
+   "html": "A queen reverses the pile. The small card at the left of the pile shows the bottom card."
+  },
+  {
+   "term": "<span class=\"fx\" aria-hidden=\"true\"><i class=\"f-give\">↓</i></span> 2",
+   "html": "A 2 gives the bottom card of the pile to the opponent."
+  },
+  {
+   "term": "<span class=\"fx\" aria-hidden=\"true\"><i class=\"f-merchant\">⚖︎</i></span> Merchant",
+   "html": "Press the merchant to open a market for one rank at no cost (§29). Your cards of that rank then show \"+1 pt\"."
+  },
+  {
+   "term": "<span class=\"fx\" aria-hidden=\"true\"><i class=\"f-builder\">♜︎</i></span> Builder",
+   "html": "Pay 3 green gems to build a tower with the builder (§26). Without payment, the builder matches any card."
+  },
+  {
+   "term": "<span class=\"fx\" aria-hidden=\"true\"><i class=\"f-thief\">☾︎</i></span> Thief",
+   "html": "The thief matches any card and takes up to 3 points from the opponent (§25). If the opponent has a tower, the thief knocks down one tower in place of the points (§28)."
+  },
+  {
+   "term": "<span class=\"fx\" aria-hidden=\"true\"><i class=\"f-joker\">↻</i></span> Joker",
+   "html": "The joker matches any card and spins the wheel of §21. Green results are good for the player of the joker, blue results are neutral, and the red result is bad."
+  },
+  {
+   "term": "<span class=\"fx\" aria-hidden=\"true\"><i class=\"f-pass\">⇄</i></span> Jack",
+   "html": "The player with more cards gives one card to the other player. When you give, a dashed line shows around your hand. Select the card to give."
+  },
+  {
+   "term": "<span class=\"fx\" aria-hidden=\"true\"><i class=\"f-skip\">×</i></span> King",
+   "html": "A king makes the opponent miss a turn."
+  },
+  {
+   "term": "Flush",
+   "html": "With the jack, queen and king of one suit, a Set aside button appears. Choose a number, then confirm. <kbd>Esc</kbd> cancels. A gold edge marks the three cards in your hand."
+  },
+  {
+   "term": "Draw deck",
+   "html": "On your turn, press the draw deck at the left of the pile. Press it again to draw 4 cards and end your turn."
+  },
+  {
+   "term": "Coin flip",
+   "html": "The Coin flip button shows the two results first. The gem is spent only when you confirm. <kbd>Esc</kbd> cancels."
+  },
+  {
+   "term": "History",
+   "html": "The status under the pile shows the newest play and the three plays before it. Press it to open the full play history. <kbd>Esc</kbd> closes it."
+  },
+  {
+   "term": "Game end",
+   "html": "Close the result panel to look at the table and the history. Play again and Show the result buttons then appear under the pile."
+  },
+  {
+   "term": "Sound",
+   "html": "The Sound button turns the effects on or off"
+  },
+  {
+   "term": "Mouse",
+   "html": "Click a card to discard it. Dimmed cards do not match. An ace or a card marked wild always matches."
+  }
+ ]
+}

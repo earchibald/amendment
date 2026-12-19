@@ -1,0 +1,132 @@
+<div class="page" id="page">
+<body>
+<div class="page" id="page">
+  <header class="head">
+    <span class="meta"><span id="meta-ver"></span> · <span id="record">No games completed</span></span>
+    <div class="actions">
+      <button class="btn" id="btn-sound" type="button" aria-pressed="true">Sound</button>
+      <button class="btn" id="btn-four" type="button" aria-pressed="false" aria-label="Four-colour suits">Four-colour<span class="wide"> suits</span></button>
+      <button class="btn" id="btn-new" type="button" aria-label="New game">New<span class="wide"> game</span></button>
+    </div>
+  </header>
+
+  <main class="table" aria-label="Card table">
+    <section class="seat" aria-label="Claude">
+      <div class="seat-label">
+        <span class="name">Claude</span>
+        <span class="count" id="count-claude"></span>
+        <span class="turn-pill" id="pill-claude"></span>
+        <span class="gems" id="gems-claude"></span>
+        <span class="wins pts" id="pts-claude"></span>
+        <span class="wins" id="wins-claude"></span>
+      </div>
+      <div class="fan" id="fan" aria-hidden="true"></div>
+      <div class="wall" id="wall-claude" role="img" hidden><span></span></div>
+      <div class="courts" id="courts-claude" role="list" aria-label="Flushes that Claude set aside" hidden></div>
+    </section>
+
+    <section class="centre" aria-label="Discard pile">
+      <button class="aside-stack" id="deck" type="button"><i class="cardback"></i><i class="cardback"></i><i class="cardback"></i><span id="aside-n"></span></button>
+      <div class="grave" id="grave" role="img" hidden></div>
+      <div class="coin-box">
+        <div class="coin" id="coin" aria-hidden="true" hidden></div>
+        <button class="btn small" id="btn-flip" type="button" aria-expanded="false" aria-controls="flip-confirm" hidden>Coin flip<span>costs 1 blue gem</span></button>
+      </div>
+      <div>
+        <div class="pile-wrap"><div class="bottom-card" id="bottom-card" aria-hidden="true" hidden></div><div class="pile" id="pile"></div></div>
+        <div class="pile-count" id="pile-count"></div>
+        <button class="status" id="status" type="button" aria-haspopup="dialog" title="Show the play history"></button>
+        <p class="pickup-row"><button class="btn primary" id="btn-pickup" type="button" hidden>Pick up the top 3 cards</button> <button class="btn" id="btn-pay" type="button" hidden>Pay 5 green gems</button> </p>
+        <p class="pickup-row" id="build-row" hidden><button class="btn small" id="btn-build" type="button" aria-expanded="false" aria-controls="build-confirm"></button></p>
+        <p class="pickup-row" id="force-row" hidden><button class="btn small" id="btn-force" type="button" aria-expanded="false" aria-controls="force-confirm"></button></p>
+        <p class="pickup-row" id="flush-row" hidden></p>
+        <p class="pickup-row" id="over-row" hidden><button class="btn primary" id="btn-again2" type="button">Play again</button> <button class="btn" id="btn-reopen" type="button">Show the result</button></p>
+        <div class="flip-confirm" id="flush-panel" role="group" aria-labelledby="flush-title" hidden>
+          <p class="flip-title" id="flush-title"></p>
+          <p>The three cards leave the game and your turn ends. Choose one number. The cards of that number are wild for you and for Claude until this game ends.</p>
+          <p class="rank-row" id="flush-ranks" role="group" aria-label="Number to make wild"></p>
+          <p class="flip-actions">
+            <button class="btn" id="btn-flush-cancel" type="button">Cancel</button>
+            <button class="btn primary" id="btn-flush-ok" type="button" disabled>Choose a number first</button>
+          </p>
+        </div>
+        <div class="flip-confirm" id="market-panel" role="group" aria-labelledby="market-title" hidden>
+          <p class="flip-title" id="market-title">Play the merchant and open a market?</p>
+          <p>The merchant costs nothing. It leaves the game, a market stands on your side until this game ends, and your turn ends. Choose one rank. When you discard a card of that rank:</p>
+          <ul>
+            <li><b>On a suit match, a wild play or any play that is not a rank match:</b> you receive 1 extra point.</li>
+            <li><b>On a rank match:</b> you draw 1 card from the draw deck, and you still take the extra turn.</li>
+          </ul>
+          <p class="rank-row" id="market-ranks" role="group" aria-label="Rank for the market"></p>
+          <p class="flip-actions">
+            <button class="btn" id="btn-market-cancel" type="button">Cancel</button>
+            <button class="btn primary" id="btn-market-ok" type="button" disabled>Choose a rank first</button>
+          </p>
+        </div>
+        <div class="flip-confirm" id="build-confirm" role="group" aria-labelledby="build-title" hidden>
+          <p class="flip-title" id="build-title">Pay 3 green gems to build a tower?</p>
+          <ul>
+            <li><b>You pay:</b> <span id="build-pay"></span></li>
+            <li><b>The builder card:</b> leaves the game and goes to the graveyard.</li>
+            <li><b>The tower:</b> stands on your side until this game ends. Each award of points to you is 1 point higher. The 10 points of the last card do not change.</li>
+            <li><b>Your turn:</b> ends.</li>
+          </ul>
+          <p>You cannot undo the payment.</p>
+          <p class="flip-actions">
+            <button class="btn" id="btn-build-cancel" type="button">Cancel</button>
+            <button class="btn primary" id="btn-build-ok" type="button">Pay 3 gems and build</button>
+          </p>
+        </div>
+        <div class="flip-confirm" id="force-confirm" role="group" aria-labelledby="force-title" hidden>
+          <p class="flip-title" id="force-title">Pay 10 green gems to give Claude more cards?</p>
+          <ul>
+            <li><b>You pay:</b> <span id="force-pay"></span></li>
+            <li><b>Claude takes:</b> <span id="force-take"></span></li>
+            <li><b>Your turn:</b> continues. You can still discard, pick up or draw.</li>
+          </ul>
+          <p>You cannot undo the payment.</p>
+          <p class="flip-actions">
+            <button class="btn" id="btn-force-cancel" type="button">Cancel</button>
+            <button class="btn primary" id="btn-force-ok" type="button">Pay 10 green gems</button>
+          </p>
+        </div>
+        <div class="flip-confirm" id="flip-confirm" role="group" aria-labelledby="flip-title" hidden>
+          <p class="flip-title" id="flip-title">Spend 1 blue gem and flip the coin?</p>
+          <ul>
+            <li><b>Heads, 1 chance in 2:</b> <span id="flip-heads"></span></li>
+            <li><b>Tails, 1 chance in 2:</b> <span id="flip-tails"></span></li>
+          </ul>
+          <p id="flip-after"></p>
+          <p class="flip-actions">
+            <button class="btn" id="btn-flip-cancel" type="button">Cancel</button>
+            <button class="btn primary" id="btn-flip-ok" type="button">Spend the gem and flip</button>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="seat" aria-label="You">
+      <div class="seat-label">
+        <span class="name">You</span>
+        <span class="count" id="count-you"></span>
+        <span class="turn-pill" id="pill-you"></span>
+        <span class="gems" id="gems-you"></span>
+        <span class="wins pts" id="pts-you"></span>
+        <span class="wins" id="wins-you"></span>
+      </div>
+      <div class="courts" id="courts-you" role="list" aria-label="Flushes that you set aside" hidden></div>
+      <div class="wall" id="wall-you" role="img" hidden><span></span></div>
+      <div class="hand" id="hand" role="group" aria-label="Your hand"></div>
+    </section>
+
+    <div class="flush-show" id="flush-show" aria-hidden="true" hidden></div>
+    <div class="wheel-show" id="wheel-show" aria-hidden="true" hidden></div>
+    <div id="result-host"></div>
+  </main>
+</div>
+<dialog class="log" id="log" aria-labelledby="log-title">
+  <div class="log-head"><h2 id="log-title">Play history</h2><button class="btn" id="log-close" type="button">Close</button></div>
+  <p class="log-sub" id="log-sub"></p>
+  <ol id="log-list"></ol>
+</dialog>
+<div class="sr" aria-live="polite" id="live"></div>

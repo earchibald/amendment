@@ -1,0 +1,13 @@
+{
+  "name": "amendment",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Amendment: a card game whose winner amends the rules. Local web service with agent players.",
+  "type": "module",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server/index.js",
+    "test": "node --disable-warning=ExperimentalWarning --test \"test/*.test.js\"",
+    "sim": "node tools/sim.js"
+  }
+}

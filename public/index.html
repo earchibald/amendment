@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amendment</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,700;1,6..96,500&family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/shell.css">
+</head>
+<body>
+<a class="skip" href="#panels">Skip to the content</a>
+
+<main class="gate" id="gate" hidden>
+  <h1 class="brand big">Amend<em>ment</em></h1>
+  <form class="card-form" id="login-form" autocomplete="on" hidden>
+    <h2>Sign in</h2>
+    <label>User name <input id="login-user" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+    <label>Password <input id="login-pass" name="password" type="password" autocomplete="current-password" required></label>
+    <p class="form-msg" id="login-msg" role="alert"></p>
+    <button class="btn primary" type="submit">Sign in</button>
+  </form>
+  <form class="card-form" id="first-form" autocomplete="on" hidden>
+    <h2>Set a new password</h2>
+    <p>You must change the initial password before you can play.</p>
+    <input type="text" name="username" autocomplete="username" id="first-user" hidden>
+    <label>Current password <input id="first-current" type="password" autocomplete="current-password" required></label>
+    <label>New password <input id="first-next" type="password" autocomplete="new-password" required minlength="12"></label>
+    <label>New password, again <input id="first-again" type="password" autocomplete="new-password" required minlength="12"></label>
+    <ul class="pw-rules" id="first-rules"></ul>
+    <p class="form-msg" id="first-msg" role="alert"></p>
+    <button class="btn primary" type="submit">Save the new password</button>
+  </form>
+</main>
+
+<div class="shell" id="shell" hidden>
+  <header class="top">
+    <h1 class="brand">Amend<em>ment</em></h1>
+    <div class="tabs" role="tablist" aria-label="Sections">
+      <button role="tab" id="t-play" aria-controls="p-play" aria-selected="true">Play</button>
+      <button role="tab" id="t-rules" aria-controls="p-rules" aria-selected="false" tabindex="-1">Rules</button>
+      <button role="tab" id="t-settings" aria-controls="p-settings" aria-selected="false" tabindex="-1">Settings</button>
+      <button role="tab" id="t-chat" aria-controls="p-chat" aria-selected="false" tabindex="-1">Chat<span class="badge" id="chat-badge" hidden></span></button>
+    </div>
+    <span class="who" id="who"></span>
+  </header>
+  <div id="panels">
+    <section role="tabpanel" id="p-play" aria-labelledby="t-play">
+      <div class="strip" id="strip" hidden></div>
+      <div id="play-root"><p class="loading">The table loads…</p></div>
+    </section>
+    <section role="tabpanel" id="p-rules" aria-labelledby="t-rules" hidden></section>
+    <section role="tabpanel" id="p-settings" aria-labelledby="t-settings" hidden></section>
+    <section role="tabpanel" id="p-chat" aria-labelledby="t-chat" hidden>
+      <div class="chat">
+        <div class="chat-head">
+          <h2>Chat with Claude Code</h2>
+          <p>Claude Code runs on this computer, in the folder of the game. It implements each accepted amendment here. You can also ask it questions or request a change.</p>
+        </div>
+        <ol class="chat-list" id="chat-list" aria-label="Messages" tabindex="0"></ol>
+        <p class="chat-state" id="chat-state" role="status"></p>
+        <form class="chat-form" id="chat-form">
+          <label class="sr" for="chat-text">Message to Claude Code</label>
+          <textarea id="chat-text" rows="3" maxlength="8000" placeholder="Write to Claude Code. Enter sends. Shift+Enter makes a new line."></textarea>
+          <div class="chat-actions">
+            <label class="check"><input type="checkbox" id="chat-write"> Let Claude Code change files for this message</label>
+            <button class="btn" type="button" id="chat-new">New conversation</button>
+            <button class="btn" type="button" id="chat-stop" hidden>Stop</button>
+            <button class="btn primary" type="submit" id="chat-send">Send</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </div>
+</div>
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+<script type="module" src="/shell.js"></script>
+</body>
+</html>
