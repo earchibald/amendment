@@ -17,6 +17,7 @@ Write all prose in the style of ASD-STE100 Simplified Technical English: one ide
 | `rulesets/<n>/` | One ruleset: engine, view, rule texts. A dynamic asset. | Each rule amendment adds one directory |
 | `tools/sim.js` | Headless simulation. It is also the activation gate. | Seldom |
 | `test/` | Tests for the engine, auth and API | With each change |
+| `server/players.js` | Players, seats and the tracking of each player and pair | Rare |
 | `docs/EVOLUTION.md` | The versioned record of the game | Each amendment |
 | `data/` | Database, backups, local config. Not in git. Do not read or change it. | Never by you |
 

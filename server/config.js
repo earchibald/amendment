@@ -4,7 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-export const SERVER_VERSION = '1.0.0';
+export const SERVER_VERSION = '1.1.0';
 export const API_VERSION = 1;
 
 const defaults = {
@@ -19,9 +19,9 @@ const defaults = {
   // prompt: "stdin" sends the prompt on standard input. "arg" adds it as the last argument.
   // output: "claude-json" reads the "result" field of one JSON object. "text" takes the output as text.
   agents: {
-    claude: { label: 'Claude Code', cmd: 'claude', args: ['-p', '--output-format', 'json', '--tools', '', '--strict-mcp-config', '--no-session-persistence'], prompt: 'stdin', output: 'claude-json', roles: ['player', 'rulesmaker', 'adjudicator'] },
-    agy: { label: 'Antigravity (agy)', cmd: 'agy', args: ['--output-format', 'json', '--mode', 'plan', '-p'], prompt: 'arg', output: 'claude-json', roles: ['player', 'rulesmaker', 'adjudicator'] },
-    hermes: { label: 'Hermes', cmd: 'hermes', args: ['--safe-mode', '-z'], prompt: 'arg', output: 'text', roles: ['player', 'rulesmaker', 'adjudicator'] },
+    claude: { name: 'Claude Code', label: 'Claude Code', cmd: 'claude', args: ['-p', '--output-format', 'json', '--tools', '', '--strict-mcp-config', '--no-session-persistence'], prompt: 'stdin', output: 'claude-json', roles: ['player', 'rulesmaker', 'adjudicator'] },
+    agy: { name: 'Antigravity', label: 'Antigravity (agy)', cmd: 'agy', args: ['--output-format', 'json', '--mode', 'plan', '-p'], prompt: 'arg', output: 'claude-json', roles: ['player', 'rulesmaker', 'adjudicator'] },
+    hermes: { name: 'Hermes', label: 'Hermes', cmd: 'hermes', args: ['--safe-mode', '-z'], prompt: 'arg', output: 'text', roles: ['player', 'rulesmaker', 'adjudicator'] },
   },
   // The implementor changes code. Only Claude Code has this role.
   implementor: {

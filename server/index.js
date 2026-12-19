@@ -11,6 +11,7 @@ import { Hub } from './sse.js';
 import { Rulesets } from './rulesets.js';
 import { Agents } from './agents.js';
 import { Games, roles, DEFAULT_ROLES } from './game.js';
+import { HUMAN, BOT, standings } from './players.js';
 import { Chat } from './chat.js';
 import { Amendments } from './amendments.js';
 
@@ -96,11 +97,20 @@ export async function createApp(overrides = {}) {
   });
 
   /* ---------- Start data and events ---------- */
-  on('GET', '/api/v1/bootstrap', {}, c => ({ ...me(c.s), active: rulesets.active(), roles: roles(db), agents: agents.list(), chat: chat.status(c.s.user.id), system: { server: SERVER_VERSION, api: API_VERSION, build: build() } }));
+  on('GET', '/api/v1/bootstrap', {}, c => ({ ...me(c.s), active: rulesets.active(), roles: roles(db), agents: agents.list(), chat: chat.status(c.s.user.id), seats: games.seatInfo(c.s.user.id), system: { server: SERVER_VERSION, api: API_VERSION, build: build() } }));
   on('GET', '/api/v1/events', { raw: true }, c => {
     c.res.writeHead(200, { ...HEADERS, 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-store', 'X-Accel-Buffering': 'no' });
     c.res.write(`retry: 2000\nevent: hello\ndata: ${JSON.stringify({ api: API_VERSION, server: SERVER_VERSION, build: build(), active: rulesets.active() })}\n\n`);
     hub.add(c.s.user.id, c.res);
+  });
+
+  /* ---------- Players and seats ---------- */
+  on('GET', '/api/v1/seats', {}, c => ({ ...games.seatInfo(c.s.user.id), standings: standings(games.profile(c.s.user.id), games.seatInfo(c.s.user.id).options.map(o => o.id)) }));
+  on('PUT', '/api/v1/seats', {}, c => {
+    const r = games.setSeats(c.s.user.id, { you: c.body.you, claude: c.body.claude });
+    if (!r.ok) return { code: 400, error: r.error };
+    audit(db, c.s.user.id, 'seats.set', JSON.stringify(r.seats), c.ip);
+    return { ok: true, ...games.seatInfo(c.s.user.id) };
   });
 
   /* ---------- Game ---------- */
@@ -141,7 +151,7 @@ export async function createApp(overrides = {}) {
   /* ---------- Administration ---------- */
   on('GET', '/api/v1/admin', admin, c => ({
     roles: roles(db), agents: agents.list(), rulesets: rulesets.list(), active: rulesets.active().ruleset, previous: getSetting(db, 'previous_ruleset'),
-    profile: games.profile(c.s.user.id), system: systemInfo(),
+    profile: games.seatProfile(c.s.user.id, { you: HUMAN, claude: BOT }), system: systemInfo(),
     audit: db.prepare('SELECT a.at, a.action, a.detail, a.ip, u.username FROM audit a LEFT JOIN users u ON u.id = a.user_id ORDER BY a.id DESC LIMIT 60').all(),
     jobs: db.prepare('SELECT id, kind, state, amendment_id, error, created_at, ended_at FROM jobs ORDER BY id DESC LIMIT 20').all(),
   }));
@@ -153,6 +163,12 @@ export async function createApp(overrides = {}) {
     setSetting(db, 'roles', r);
     audit(db, c.s.user.id, 'roles.set', JSON.stringify(r), c.ip);
     return { ok: true, roles: r };
+  });
+  on('PUT', '/api/v1/admin/seat-types', admin, c => {
+    const r = games.setSeatTypes(c.body.types || {});
+    if (!r.ok) return { code: 400, error: r.error };
+    audit(db, c.s.user.id, 'seat-types.set', JSON.stringify(r.seatTypes), c.ip);
+    return { ok: true, ...games.seatInfo(c.s.user.id) };
   });
   on('POST', '/api/v1/admin/agents/:id/test', admin, async c => {
     const r = await agents.ask(c.params.id, 'This is a connection test. Reply with the one word: ok', { timeoutSec: 90 });
@@ -166,14 +182,16 @@ export async function createApp(overrides = {}) {
   });
   on('PUT', '/api/v1/admin/profile', admin, c => {
     // Import of the record and the gems from the artifact, or a correction.
-    const p = games.profile(c.s.user.id), b = c.body, n = x => Number.isInteger(x) && x >= 0 && x < 100000;
+    // The old record belongs to the pair of the human and the built-in opponent.
+    const first = { you: HUMAN, claude: BOT };
+    const p = games.seatProfile(c.s.user.id, first), b = c.body, n = x => Number.isInteger(x) && x >= 0 && x < 100000;
     for (const s of ['you', 'claude']) {
       if (b.record && n(b.record[s])) p.record[s] = b.record[s];
       for (const g of ['green', 'blue']) if (b.gems && b.gems[s] && n(b.gems[s][g])) p.gems[s][g] = b.gems[s][g];
     }
     if (b.loser === 'you' || b.loser === 'claude' || b.loser === null) p.loser = b.loser;
     if (b.streak && (b.streak.who === 'you' || b.streak.who === 'claude') && n(b.streak.n)) p.streak = { who: b.streak.who, n: b.streak.n };
-    games.saveProfile(c.s.user.id, p);
+    games.saveSeats(c.s.user.id, first, p);
     audit(db, c.s.user.id, 'profile.set', JSON.stringify({ record: p.record, gems: p.gems, loser: p.loser, streak: p.streak }), c.ip);
     return { ok: true, profile: p };
   });

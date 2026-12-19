@@ -169,3 +169,12 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .amend-dialog .btn { border-color: var(--ink); color: var(--ink); }
 .amend-dialog .btn.primary { background: var(--ink); color: var(--ivory); }
 .amend-dialog .row { display: flex; gap: 8px; flex-wrap: wrap; }
+/* Players */
+.seats-btn { margin-left: auto; padding: 4px 12px; font-size: 13px; max-width: 46vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.seats-btn + .who { margin-left: 0; }
+.seat-picker { display: grid; gap: 8px; }
+.amend-dialog .field select { width: 100%; }
+.amend-dialog .muted { color: #4a4a4a; }
+@media (max-width: 640px) { .seats-btn { font-size: 12px; padding: 3px 8px; max-width: 40vw; } }
+.amend-dialog .grid2 { display: grid; gap: 10px; }
+.amend-dialog .form-msg:empty, .seat-picker .muted:empty { display: none; }

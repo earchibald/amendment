@@ -32,7 +32,7 @@ export class Agents {
   }
 
   list() {
-    return [{ id: 'bot', label: 'Built-in opponent', roles: ['player'] }, ...Object.entries(this.cfg.agents).map(([id, a]) => ({ id, label: a.label || id, roles: a.roles || [] }))];
+    return [{ id: 'bot', name: 'Claude', label: 'Built-in opponent', roles: ['player'] }, ...Object.entries(this.cfg.agents).map(([id, a]) => ({ id, name: a.name || a.label || id, label: a.label || id, roles: a.roles || [] }))];
   }
   has(id, role) { const a = this.cfg.agents[id]; return !!a && (a.roles || []).includes(role); }
 

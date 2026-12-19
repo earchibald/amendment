@@ -92,7 +92,7 @@ async function playOut() {
     const row = app.db.prepare('SELECT state FROM games WHERE id = ?').get(g.game.id);
     const S = JSON.parse(row.state);
     if (E.waitsFor(S) !== 'you') { await new Promise(r => setTimeout(r, 30)); continue; }
-    const L = E.legal(S, app.games.profile(1), 'you');
+    const L = E.legal(S, app.games.seatProfile(1, g.game.drivers), 'you');
     const r = await req('POST', '/api/v1/game/intent', { intent: L[n % L.length] });
     assert.equal(r.status, 200, r.error);
     assert.ok(r.steps.length >= 1);
@@ -144,6 +144,42 @@ test('an agent can play the opponent seat, and a bad answer falls back to the bu
   const end2 = await playOut();
   assert.equal(end2.game.status, 'over');
   await req('PUT', '/api/v1/admin/roles', { opponent: 'bot' });
+});
+
+test('each seat can take a player type, and each player type has its own tracking', async () => {
+  const info = await req('GET', '/api/v1/seats');
+  assert.deepEqual(info.selected.you, 'human');
+  assert.ok(info.options.some(o => o.id === 'fake' && o.seats.includes('you')));
+  assert.equal((await req('PUT', '/api/v1/seats', { you: 'human', claude: 'human' })).status, 400, 'only one human');
+  assert.equal((await req('PUT', '/api/v1/seats', { you: 'fake', claude: 'fake' })).status, 400, 'two different players');
+  assert.equal((await req('PUT', '/api/v1/seats', { you: 'bot', claude: 'fake' })).status, 400, 'the built-in opponent has seat 2 only');
+  const st0 = (await req('GET', '/api/v1/seats')).standings;
+  const before = st0.players.find(x => x.id === 'human'), fake0 = st0.players.find(x => x.id === 'fake');
+  // An agent plays seat 1. The user watches.
+  assert.equal((await req('PUT', '/api/v1/seats', { you: 'fake', claude: 'bot' })).status, 200);
+  fs.writeFileSync(replyFile, '{"move": 0}');
+  const g = await req('POST', '/api/v1/game/new');
+  assert.equal(g.game.watching, true);
+  assert.equal(g.game.names.you, 'Fake');
+  assert.equal(g.steps[0].view.seats.names.claude, 'Claude');
+  assert.equal((await req('POST', '/api/v1/game/intent', { intent: { t: 'pickup' } })).status, 409);
+  let end;
+  for (let n = 0; n < 1500; n++) { end = await req('GET', '/api/v1/game'); if (end.game.status !== 'active') break; await new Promise(r => setTimeout(r, 20)); }
+  assert.equal(end.game.status, 'over');
+  await new Promise(r => setTimeout(r, 50));
+  assert.equal((await req('GET', `/api/v1/games/${end.game.id}/amendment`)).amendment || null, null, 'a watched game opens no amendment');
+  const st = (await req('GET', '/api/v1/seats')).standings;
+  const fake = st.players.find(x => x.id === 'fake'), human = st.players.find(x => x.id === 'human');
+  assert.equal(fake.wins + fake.losses, fake0.wins + fake0.losses + (end.game.winner === 'draw' ? 0 : 1), 'the game counts for the agent');
+  assert.deepEqual([human.wins, human.losses, human.gems], [before.wins, before.losses, before.gems], 'the human tracking did not change');
+  // Player types: an administrator sets which are on. At least one stays on.
+  assert.equal((await req('PUT', '/api/v1/admin/seat-types', { types: { human: false, fake: false } })).status, 400);
+  assert.equal((await req('PUT', '/api/v1/admin/seat-types', { types: { fake: false } })).status, 200);
+  assert.equal((await req('GET', '/api/v1/seats')).selected.you, 'human', 'a seat with a type that is off goes back to the default');
+  assert.equal((await req('PUT', '/api/v1/seats', { you: 'human', claude: 'fake' })).status, 400);
+  await req('PUT', '/api/v1/admin/seat-types', { types: { fake: true } });
+  assert.equal((await req('PUT', '/api/v1/seats', { you: 'human', claude: 'bot' })).status, 200);
+  await req('POST', '/api/v1/game/new');
 });
 
 test('the profile import and the backup work, and only for an administrator', async () => {

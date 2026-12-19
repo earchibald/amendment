@@ -34,9 +34,10 @@ export class Amendments {
   async open(userId, gameId) {
     const g = this.db.prepare('SELECT * FROM games WHERE id = ?').get(gameId);
     if (!g || g.status !== 'over' || g.winner === 'draw' || this.forGame(gameId)) return;
+    if (JSON.parse(g.drivers).you !== 'human') return; // a game that the user only watched gives no amendment
     const S = JSON.parse(g.state);
     const E = await this.rulesets.engine(g.ruleset);
-    const line = E.resultLine ? E.resultLine(S, this.games.profile(userId)) : '';
+    const line = E.resultLine ? E.resultLine(S, this.games.seatProfile(userId, JSON.parse(g.drivers))) : '';
     const now = Date.now();
     const id = Number(this.db.prepare('INSERT INTO amendments (user_id, game_id, winner, state, data, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)')
       .run(userId, gameId, g.winner, g.winner === 'you' ? 'draft' : 'awaiting', JSON.stringify({ line, proposals: [], objection: null, notes: [] }), now, now).lastInsertRowid);

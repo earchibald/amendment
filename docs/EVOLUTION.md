@@ -4,7 +4,7 @@ This document tracks the game as it changes. Git holds the version history of th
 
 - Game: a local web service. `README.md` gives the start command. Games 1 to 34 were played on a Claude artifact page.
 - Rule texts in force: `rulesets/<n>/rules.json` of the active ruleset. The Rules tab of the service shows them.
-- Current version: **0.34.3**
+- Current version: **0.34.4**
 - Current ruleset: **33**
 
 ## Version scheme
@@ -350,6 +350,7 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | T49 | Tooltips. Cards, buttons, gems, counters, piles and structures show a tooltip on hover, on keyboard focus, and on press and hold. The texts quote the rules in force. | User request in chat, 0.34.2 |
 | T50 | A tower or a market also shows as a text mark in the seat line of its owner. The version line shows the short build commit. Each change raises the version. | User request in chat, 0.34.2 |
 | T51 | An open amendment always shows in the strip above the table, also after a new game starts. The strip has a Details button that opens the amendment, with its actions. Each change of state shows as a notice. A proposal can have 4000 characters. | User request in chat, 0.34.3 |
+| T52 | Each seat takes a player: the human, an agent (Claude Code, Antigravity, Hermes), or the built-in opponent. Only one player is human, and the human has seat 1. An agent can have seat 1, and the user then watches. The name of a player comes from its agent or from the account. Each player has its own gems, and each pair of players has its own record, last loser and losing streak. Settings has a toggle for each player type (at least one stays on), a "Test agent" button in the row of each agent, the seat selector, and the records. A game that the user only watches gives no amendment. The record of games 1 to 34 belongs to the pair of the human and the built-in opponent. | Amendment of the user after game 1 on the web service, 0.34.4 |
 | T15 | The page marks each wild card in the hand of the user with a "wild" label. The flush has a chooser panel with a confirm step. | Implementation choice for ruleset 11 |
 
 ## Amendment log
@@ -450,3 +451,4 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | 0.34.1 | 33 | 2026-12-19 | Migration from the artifact page to a local web service (T47). Server-side state, sign-in, tabs for play, rules, settings and chat, agent roles, and the simulation gate. No rule change. D12 and D19 name the server as the store. |
 | 0.34.2 | 33 | 2026-12-19 | The table fits the browser window (T48). Tooltips (T49). Text marks for towers and markets, and the build commit in the version line (T50). No rule change. |
 | 0.34.3 | 33 | 2026-12-19 | Feedback on an open amendment in the strip, with a Details panel and notices (T51). No rule change. |
+| 0.34.4 | 33 | 2026-12-19 | Players and seats (T52): seat selection, player types, a record for each player and each pair. Server 1.1.0. No rule change. |

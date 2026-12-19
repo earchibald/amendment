@@ -140,6 +140,8 @@ async function start() {
   $('t-chat').hidden = !isAdmin;
   connect();
   loadPending();
+  seats = boot.seats || null; drawSeatButton();
+  $('btn-seats').onclick = openSeats;
   const want = location.hash.slice(1);
   selectTab(TABS.includes(want) && (want !== 'chat' || isAdmin) ? want : 'play');
 }
@@ -226,6 +228,7 @@ function feed(step) {
 let waiting = null;
 function strip() {
   const el = $('strip'), a = shown(), parts = [];
+  if (game && game.watching && game.status === 'active') parts.push(h('span', {}, `You watch this game. ${game.names.you} plays seat 1, and the texts call that seat "You".`));
   if (waiting) parts.push(h('span', {}, h('i', { class: 'spin' }), `${agentLabel(waiting)} selects its move…`));
   if (a && !closed(a)) {
     const n = `Amendment of game ${a.number}: `;
@@ -345,6 +348,72 @@ function drawAmendInto(box, a) {
   box.replaceChildren(...kids);
 }
 
+/* ---------- Players and seats ---------- */
+let seats = null;
+const seatName = id => ((seats && seats.options.find(o => o.id === id)) || { name: id }).name;
+function drawSeatButton() {
+  if (!seats) return;
+  const b = $('btn-seats');
+  b.hidden = false;
+  b.textContent = `${seatName(seats.selected.you)} vs ${seatName(seats.selected.claude)}`;
+  b.dataset.tip = `Players of the next game: ${seatName(seats.selected.you)} (seat 1) against ${seatName(seats.selected.claude)} (seat 2)\nClick to select the players.`;
+}
+async function loadSeats() {
+  const r = await get('/seats');
+  if (r.ok) { seats = r; drawSeatButton(); }
+  return r;
+}
+// The seat selector. It is in the Players panel and in Settings.
+function seatPicker(after) {
+  const mk = seat => {
+    const sel = h('select', {}, seats.options.filter(o => o.seats.includes(seat)).map(o => { const op = h('option', { value: o.id }, o.label + (o.on ? '' : ' (off in Settings)')); op.disabled = !o.on; return op; }));
+    sel.value = seats.selected[seat];
+    return sel;
+  };
+  const s1 = mk('you'), s2 = mk('claude'), m = h('p', { class: 'form-msg', role: 'status' }), hint = h('p', { class: 'muted' });
+  const kind = id => (seats.options.find(o => o.id === id) || {}).kind;
+  const tell = () => {
+    const lines = [];
+    if (kind(s1.value) !== 'human') lines.push(`${seatName(s1.value)} plays seat 1, and you watch the game. You cannot play cards in it.`);
+    if (kind(s1.value) === 'agent' || kind(s2.value) === 'agent') lines.push('An agent is slow: each move is one call to its command line. If an agent gives no legal answer, a stand-in makes the move.');
+    if (s1.value === s2.value) lines.push('The two seats need two different players.');
+    hint.textContent = lines.join(' ');
+  };
+  s1.onchange = s2.onchange = tell; tell();
+  const save = async start => {
+    const r = await put('/seats', { you: s1.value, claude: s2.value });
+    m.className = 'form-msg' + (r.ok ? ' ok' : '');
+    if (!r.ok) { m.textContent = r.error; return; }
+    seats = { ...seats, ...r }; drawSeatButton();
+    m.textContent = start ? 'Saved. The new game starts.' : 'Saved. The next game uses these players.';
+    if (start) { await api.newGame(); selectTab('play'); }
+    if (after) after(start);
+  };
+  return h('div', { class: 'seat-picker' },
+    h('div', { class: 'grid2' },
+      h('label', { class: 'field' }, 'Seat 1 (the hand at the bottom)', s1),
+      h('label', { class: 'field' }, 'Seat 2 (the hand at the top)', s2)),
+    h('p', { class: 'muted' }, 'Only one player can be human, and the human has seat 1. Each player has its own gems, and each pair of players has its own record. The name of a player comes from its agent, or from your account.'),
+    hint, m,
+    h('div', { class: 'row' },
+      h('button', { class: 'btn primary', type: 'button', onclick: () => save(false) }, 'Save for the next game'),
+      h('button', { class: 'btn', type: 'button', onclick: () => save(true), 'data-tip': 'The game in progress ends with no winner.' }, 'Save and start a new game')));
+}
+async function openSeats() {
+  await loadSeats();
+  if (!seats) return;
+  let d = $('seats-dialog');
+  if (d) d.remove();
+  d = h('dialog', { id: 'seats-dialog', class: 'amend-dialog', 'aria-labelledby': 'seats-title' },
+    h('h2', { id: 'seats-title' }, 'Players'),
+    seatPicker(start => { if (start) d.close(); }),
+    h('div', { class: 'row' },
+      h('button', { class: 'btn', type: 'button', onclick: () => { d.close(); selectTab('settings'); } }, 'Player types and records'),
+      h('button', { class: 'btn', type: 'button', onclick: () => d.close() }, 'Close')));
+  document.body.append(d);
+  d.showModal();
+}
+
 /* ---------- Events from the server ---------- */
 let es = null;
 function connect() {
@@ -458,23 +527,47 @@ async function loadSettings() {
     h('div', { class: 'row' }, pref('sound', 'Sound'), pref('four', 'Four-colour suits')),
     h('p', { class: 'muted' }, 'Motion follows the "reduce motion" setting of your device.')));
 
+  // Players: the types, the seats, and the tracking of each player
+  await loadSeats();
+  if (seats) {
+    const pm = msg(), st = seats.standings || { players: [], pairs: [] };
+    const row = o => {
+      const t = st.players.find(x => x.id === o.id) || { wins: 0, losses: 0, gems: { green: 0, blue: 0 } };
+      const result = h('span', { class: 'muted' });
+      const toggle = o.kind === 'bot' ? h('span', { class: 'muted', 'data-tip': 'The built-in opponent is always available. It also makes the move when an agent gives no legal answer.' }, 'always')
+        : h('button', { class: 'btn', type: 'button', 'aria-pressed': String(o.on), disabled: isAdmin ? null : '', 'data-tip': isAdmin ? `Allow or refuse ${o.name} as a player. At least one player type stays on.` : 'Only an administrator changes this.',
+          onclick: async e => { const r = await put('/admin/seat-types', { types: { [o.id]: e.target.getAttribute('aria-pressed') !== 'true' } }); pm.className = 'form-msg' + (r.ok ? ' ok' : ''); pm.textContent = r.ok ? 'Saved.' : r.error; if (r.ok) loadSettings(); } }, o.on ? 'On' : 'Off');
+      const test = o.kind === 'agent' && isAdmin ? h('button', { class: 'btn', type: 'button', 'data-tip': `Send one short prompt to ${o.label} and show the answer and the time.`, onclick: async e => {
+        e.target.disabled = true; result.replaceChildren(h('i', { class: 'spin' }), ' the test runs…');
+        const r = await post(`/admin/agents/${o.id}/test`); e.target.disabled = false;
+        result.replaceChildren(h('span', { class: 'tag ' + (r.ok ? 'ok' : 'bad') }, r.ok ? 'ok' : 'failed'), r.ok ? ` "${r.text}" in ${(r.ms / 1000).toFixed(1)} s` : ` ${r.error}`);
+      } }, 'Test agent') : null;
+      return h('tr', {}, h('td', {}, h('b', {}, o.name), o.label !== o.name ? h('div', { class: 'muted' }, o.label) : null), h('td', {}, o.kind === 'human' ? 'Human' : o.kind === 'bot' ? 'Built-in' : 'Agent'),
+        h('td', {}, toggle), h('td', {}, String(t.wins)), h('td', {}, String(t.losses)), h('td', {}, String(t.gems.green)), h('td', {}, String(t.gems.blue)), h('td', {}, test, ' ', result));
+    };
+    sheets.push(h('article', { class: 'sheet' }, h('h2', {}, 'Players'), h('p', { class: 'sub' }, 'Each seat takes a player: you, an agent, or the built-in opponent. Each player has its own gems and its own record.'),
+      h('div', { class: 'scroll' }, h('table', {}, h('tr', {}, ['Player', 'Type', 'Allowed', 'Wins', 'Losses', 'Green gems', 'Blue gems', isAdmin ? 'Test' : ''].map(x => h('th', {}, x))), seats.options.map(row))),
+      pm,
+      h('h3', {}, 'Seats'), seatPicker(() => loadSettings()),
+      st.pairs.length ? h('h3', {}, 'Records of the pairs') : null,
+      st.pairs.length ? h('div', { class: 'scroll' }, h('table', {}, h('tr', {}, ['Pair', 'Wins', 'Last loser', 'Losses in a row'].map(x => h('th', {}, x))),
+        st.pairs.map(p => h('tr', {}, h('td', {}, `${seatName(p.a)} and ${seatName(p.b)}`), h('td', {}, `${seatName(p.a)} ${p.wins[p.a]}, ${seatName(p.b)} ${p.wins[p.b]}`), h('td', {}, p.loser ? seatName(p.loser) : 'none'), h('td', {}, p.streak ? `${seatName(p.streak.who)}: ${p.streak.n}` : 'none'))))) : null));
+  }
+
   if (A && A.ok) {
     // Agents
     const sel = (key, none) => { const s = h('select', {}, none ? h('option', { value: 'none' }, 'None') : null, A.agents.filter(a => a.roles.includes(key === 'opponent' ? 'player' : key)).map(a => h('option', { value: a.id }, a.label))); s.value = A.roles[key]; return s; };
-    const so = sel('opponent', false), sr = sel('rulesmaker', true), sa = sel('adjudicator', true);
+    const sr = sel('rulesmaker', true), sa = sel('adjudicator', true);
     const auto = h('input', { type: 'checkbox' }); auto.checked = A.roles.autoImplement;
     const am = msg(), tests = h('div', {});
     sheets.push(h('article', { class: 'sheet' }, h('h2', {}, 'Agents'), h('p', { class: 'sub' }, 'Each agent is a command line on this computer. Claude Code is the only agent that changes code.'),
       h('div', { class: 'grid2' },
-        field('Opponent (plays the seat "Claude")', so),
         field('Rulesmaker (proposes and objects for Claude)', sr),
         field('Adjudicator (rules on unclear text)', sa)),
       h('label', { class: 'check', style: 'margin-top:10px' }, auto, 'Start the implementation by Claude Code when an amendment is accepted'),
-      h('p', { class: 'muted' }, 'A change of the opponent applies from the next game. An agent opponent is slow: each move is one call. If an agent gives no legal answer, the built-in opponent makes the move.'),
+      h('p', { class: 'muted' }, 'The players of a game are in the section "Players". The rulesmaker and the adjudicator work on amendments only.'),
       am,
-      h('div', { class: 'row' }, h('button', { class: 'btn primary', type: 'button', onclick: async () => { const r = await put('/admin/roles', { opponent: so.value, rulesmaker: sr.value, adjudicator: sa.value, autoImplement: auto.checked }); am.className = 'form-msg' + (r.ok ? ' ok' : ''); am.textContent = r.ok ? 'Saved.' : r.error; if (r.ok) boot.roles = r.roles; } }, 'Save the roles')),
-      h('h3', {}, 'Connection test'),
-      h('div', { class: 'row' }, A.agents.filter(a => a.id !== 'bot').map(a => h('button', { class: 'btn', type: 'button', onclick: async e => { e.target.disabled = true; tests.append(h('p', { class: 'muted' }, `${a.label}: the test runs…`)); const r = await post(`/admin/agents/${a.id}/test`); e.target.disabled = false; tests.lastChild.replaceWith(h('p', {}, h('span', { class: 'tag ' + (r.ok ? 'ok' : 'bad') }, r.ok ? 'ok' : 'failed'), ` ${a.label}: ${r.ok ? `"${r.text}" in ${(r.ms / 1000).toFixed(1)} s` : r.error}`)); } }, `Test ${a.label}`))),
+      h('div', { class: 'row' }, h('button', { class: 'btn primary', type: 'button', onclick: async () => { const r = await put('/admin/roles', { rulesmaker: sr.value, adjudicator: sa.value, autoImplement: auto.checked }); am.className = 'form-msg' + (r.ok ? ' ok' : ''); am.textContent = r.ok ? 'Saved.' : r.error; if (r.ok) boot.roles = r.roles; } }, 'Save the roles')),
       tests));
 
     // Rulesets

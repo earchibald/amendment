@@ -23,6 +23,15 @@ Open `http://localhost:8787`. The first account is `earchibald` with the passwor
 
 When a game ends, the amendment procedure runs in the Play tab. An accepted amendment goes to Claude Code. Claude Code writes a new ruleset. The server then plays 300 simulated games with it, and activates it only if no fault occurs.
 
+## Players and seats
+
+Each game has two seats. Seat 1 takes you or an agent. Seat 2 takes an agent or the built-in opponent. Select the players with the button at the top right, or in Settings.
+
+- Only one player is human, and the human has seat 1. When an agent has seat 1, you watch the game.
+- Each player has its own gems. Each pair of players has its own record.
+- Settings has a toggle for each player type and a "Test agent" button for each agent.
+- If an agent gives no legal answer, a stand-in makes the move.
+
 ## Agents
 
 | Agent | Roles | State |

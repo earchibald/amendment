@@ -379,7 +379,8 @@ export async function mount(root, api) {
     handEl.setAttribute('aria-label', `Your hand, ${count} cards`);
     focusIdx = Math.max(0, Math.min(focusIdx, count - 1));
     const giving = !!state.give && !over;
-    const locked = !!over || turn !== 'you' || giving;
+    const watching = !!(state.seats && state.seats.watching); // an agent plays seat 1, and the user watches
+    const locked = !!over || turn !== 'you' || giving || watching;
     handEl.classList.toggle('giving', giving);
     const flushNow = flushSuits('you');
     hands.you.forEach((id, i) => {
@@ -551,6 +552,31 @@ export async function mount(root, api) {
     renderResult();
     renderRecord();
     tips();
+    names();
+  }
+
+  // The engine calls the two seats "You" and "Claude". The server gives the names of the players.
+  // This puts the name of the player in seat 2 in place of "Claude" in each text on the table.
+  const named = new WeakMap();
+  function names() {
+    const seats = state.seats || { names: { you: 'You', claude: 'Claude' }, watching: false };
+    const foe = seats.names.claude || 'Claude';
+    const swap = t => t.replace(/\bClaude\b/g, foe);
+    const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+      const cur = n.nodeValue, rec = named.get(n);
+      const src = rec && rec.out === cur ? rec.src : cur;
+      if (!src.includes('Claude')) continue;
+      const out = swap(src);
+      if (out !== cur) n.nodeValue = out;
+      named.set(n, { src, out });
+    }
+    for (const el of root.querySelectorAll('[data-tip*="Claude"], [aria-label*="Claude"]')) {
+      for (const a of ['data-tip', 'aria-label']) { const v = el.getAttribute(a); if (v && foe !== 'Claude' && !v.includes(foe)) el.setAttribute(a, swap(v)); }
+    }
+    const me = root.querySelectorAll('.seat .name')[1];
+    if (me) me.textContent = seats.watching ? `${seats.names.you} (you watch)` : 'You';
+    if (seats.watching) $('record').textContent = $('record').textContent.replace('You ', seats.names.you + ' ');
   }
 
   function trio(suit) {
