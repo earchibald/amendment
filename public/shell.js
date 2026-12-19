@@ -139,6 +139,7 @@ async function start() {
   const isAdmin = me.user.roles.includes('admin');
   $('t-chat').hidden = !isAdmin;
   connect();
+  loadPending();
   const want = location.hash.slice(1);
   selectTab(TABS.includes(want) && (want !== 'chat' || isAdmin) ? want : 'play');
 }
@@ -224,13 +225,23 @@ function feed(step) {
 /* The strip above the table shows what the agents do now. */
 let waiting = null;
 function strip() {
-  const el = $('strip'), a = amendment, parts = [];
+  const el = $('strip'), a = shown(), parts = [];
   if (waiting) parts.push(h('span', {}, h('i', { class: 'spin' }), `${agentLabel(waiting)} selects its move…`));
-  if (a && a.busy) parts.push(h('span', {}, h('i', { class: 'spin' }), `Amendment of game ${a.number}: ${a.busy}`));
-  else if (a && a.state === 'proposed') parts.push(h('span', {}, `Amendment of game ${a.number}: Claude proposed a change. It waits for your decision.`));
-  else if (a && a.state === 'objected') parts.push(h('span', {}, `Amendment of game ${a.number}: Claude objected. Write your second proposal.`));
-  else if (a && a.state === 'failed') parts.push(h('span', {}, `Amendment of game ${a.number}: the implementation failed.`));
-  if (a && a.state === 'implementing' && !$('t-chat').hidden) parts.push(h('button', { class: 'btn', type: 'button', onclick: () => selectTab('chat') }, 'Open the chat'));
+  if (a && !closed(a)) {
+    const n = `Amendment of game ${a.number}: `;
+    const line = a.busy ? a.busy
+      : a.state === 'draft' ? 'you won. Write your proposal.'
+      : a.state === 'review' ? 'Claude decides on its objection.'
+      : a.state === 'proposed' ? 'Claude proposed a change. It waits for your decision.'
+      : a.state === 'objected' ? 'Claude objected. Write your second proposal.'
+      : a.state === 'awaiting' ? 'Claude must propose one change.'
+      : a.state === 'accepted' ? 'accepted. It waits for the implementation.'
+      : a.state === 'implementing' ? 'Claude Code implements it.'
+      : a.state === 'failed' ? 'the implementation failed.' : a.state;
+    parts.push(h('span', {}, a.busy ? h('i', { class: 'spin' }) : null, n + line));
+    parts.push(h('button', { class: 'btn', type: 'button', onclick: openAmendment }, 'Details'));
+    if (a.state === 'implementing' && !$('t-chat').hidden) parts.push(h('button', { class: 'btn', type: 'button', onclick: () => selectTab('chat') }, 'Watch in the chat'));
+  }
   el.replaceChildren(...parts);
   el.hidden = !parts.length;
 }
@@ -259,9 +270,34 @@ function drawResult(host, state, cb) {
   if (!amendment || amendment.game !== gameId) loadAmendment(); else drawAmendment();
 }
 function drawAmendment() {
-  const box = resultBox;
+  drawAmendInto(resultBox, amendment);
+  if (dlgBox && $('amend-dialog').open) drawAmendInto(dlgBox, shown());
+}
+// The amendment that needs attention: the one of this game, or else the newest one that is not closed.
+const closed = a => !a || a.state === 'done' || a.state === 'waived';
+const shown = () => (amendment && !closed(amendment)) || !pending ? amendment || pending : pending;
+let pending = null, dlgBox = null;
+async function loadPending() {
+  const r = await get('/amendments');
+  pending = (r.amendments || []).find(a => !closed(a)) || null;
+  strip();
+}
+function openAmendment() {
+  let d = $('amend-dialog');
+  if (!d) {
+    dlgBox = h('div', { class: 'amend' });
+    d = h('dialog', { id: 'amend-dialog', class: 'amend-dialog', 'aria-labelledby': 'amend-dialog-title' },
+      h('h2', { id: 'amend-dialog-title' }, 'Amendment'), dlgBox,
+      h('div', { class: 'row' }, h('button', { class: 'btn', type: 'button', onclick: () => d.close() }, 'Close')));
+    document.body.append(d);
+  }
+  const a = shown();
+  $('amend-dialog-title').textContent = a ? `Amendment of game ${a.number}` : 'Amendment';
+  if (!d.open) d.showModal();
+  drawAmendInto(dlgBox, a);
+}
+function drawAmendInto(box, a) {
   if (!box || !box.isConnected) return;
-  const a = amendment;
   const keep = box.querySelector('textarea');
   const draft = keep ? keep.value : '';
   const hadFocus = keep && document.activeElement === keep;
@@ -276,9 +312,10 @@ function drawAmendment() {
       kids.push(h('p', {}, a.state === 'draft'
         ? 'Write one change: a new rule, a technical or design input, or a change to or removal of an existing rule. Claude has one objection.'
         : 'Write your second proposal. It stands, and Claude cannot object again.'));
-      const ta = h('textarea', { id: 'amend-text', maxlength: '1500', 'aria-label': 'Your amendment' });
+      const ta = h('textarea', { id: 'amend-text', maxlength: '4000', 'aria-label': 'Your amendment' });
       ta.value = draft;
-      kids.push(ta, h('div', { class: 'row' }, h('button', { class: 'btn primary', type: 'button', onclick: () => { if (ta.value.trim().length < 8) { toast('Write your amendment first.'); ta.focus(); return; } send('propose', { text: ta.value }); } }, a.state === 'draft' ? 'Propose this amendment' : 'Adopt this amendment')));
+      kids.push(ta, h('div', { class: 'row' }, h('button', { class: 'btn primary', type: 'button', onclick: () => { if (ta.value.trim().length < 8) { toast('Write your amendment first.'); ta.focus(); return; } send('propose', { text: ta.value }); } }, a.state === 'draft' ? 'Propose this amendment' : 'Adopt this amendment'),
+        h('button', { class: 'btn', type: 'button', onclick: () => send('waive') }, 'Waive this amendment')));
       if (hadFocus) setTimeout(() => ta.focus());
     } else if (a.state === 'review') {
       kids.push(h('h3', {}, 'Your proposal'), quote(last), h('p', { class: 'note' }, h('i', { class: 'spin' }), a.busy || 'Claude decides on its objection.'));
@@ -321,7 +358,15 @@ function connect() {
   on('game.step', feed);
   on('game.wait', d => { if (d.game === gameId) { waiting = d.agent; strip(); } });
   on('amendment', a => {
-    if (a.game === gameId) { const before = amendment && amendment.state; amendment = a; drawAmendment(); strip(); if (tab !== 'play' && before !== a.state) toast(`Amendment of game ${a.number}: ${a.state}.`, { label: 'Show', run: () => selectTab('play') }); }
+    const old = a.game === gameId ? amendment : pending && pending.id === a.id ? pending : null;
+    const before = old && old.state;
+    if (a.game === gameId) amendment = a;
+    if (!closed(a)) { if (!pending || a.id >= pending.id) pending = a; } else if (pending && pending.id === a.id) pending = null;
+    drawAmendment(); strip();
+    if (before !== a.state) {
+      const words = { review: 'Claude decides on its objection.', objected: 'Claude objected. Write your second proposal.', proposed: 'Claude proposed a change.', accepted: 'the amendment is accepted.', implementing: 'Claude Code implements it now.', done: a.result && a.result.gate ? `done. Ruleset ${a.result.ruleset} is active.` : 'done. The change is in place.', failed: 'the implementation failed.', waived: 'waived.' }[a.state];
+      if (words) toast(`Amendment of game ${a.number}: ${words}`, { label: 'Details', run: () => { if (closed(a)) selectTab('rules'); else openAmendment(); } });
+    }
     if (tab === 'rules') loadRules();
   });
   on('notice', d => toast(d.text));

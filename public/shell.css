@@ -161,3 +161,11 @@ button, input, textarea, select { font: inherit; color: inherit; }
 #tip { position: fixed; z-index: 80; max-width: min(380px, calc(100vw - 12px)); padding: 9px 12px; border-radius: 10px; background: #0b1418; color: #eef4f3; border: 1px solid rgba(227,183,88,.6); box-shadow: 0 10px 28px rgba(0,0,0,.55); font-size: 13.5px; line-height: 1.4; pointer-events: none; text-align: left; }
 #tip b { display: block; color: var(--brass); }
 #tip p { margin: 5px 0 0; }
+/* Amendment details, opened from the strip */
+.amend-dialog { width: min(560px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow: auto; border: 0; border-radius: 8px; padding: 20px 22px; background: var(--ivory); color: var(--ink); box-shadow: 0 24px 60px rgba(0,0,0,.6); display: none; gap: 12px; }
+.amend-dialog[open] { display: grid; }
+.amend-dialog::backdrop { background: rgba(0,0,0,.55); }
+.amend-dialog h2 { margin: 0; font-family: var(--font-display); font-size: 24px; }
+.amend-dialog .btn { border-color: var(--ink); color: var(--ink); }
+.amend-dialog .btn.primary { background: var(--ink); color: var(--ivory); }
+.amend-dialog .row { display: flex; gap: 8px; flex-wrap: wrap; }

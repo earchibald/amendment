@@ -71,7 +71,7 @@ export class Amendments {
   // The user won and proposes. The first proposal goes to the rulesmaker, who holds one objection.
   async propose(userId, id, text) {
     const a = this.get(id);
-    text = clean(text);
+    text = clean(text, 4000);
     if (!a || a.winner !== 'you' || !['draft', 'objected'].includes(a.state) || a.busy) return { error: 'This amendment does not accept a proposal now.' };
     if (text.length < 8) return { error: 'Write your amendment first.' };
     a.proposals.push({ by: 'you', text, at: Date.now() });

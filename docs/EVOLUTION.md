@@ -4,7 +4,7 @@ This document tracks the game as it changes. Git holds the version history of th
 
 - Game: a local web service. `README.md` gives the start command. Games 1 to 34 were played on a Claude artifact page.
 - Rule texts in force: `rulesets/<n>/rules.json` of the active ruleset. The Rules tab of the service shows them.
-- Current version: **0.34.2**
+- Current version: **0.34.3**
 - Current ruleset: **33**
 
 ## Version scheme
@@ -349,6 +349,7 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | T48 | The table fits the browser window. The card size follows the window height and width. When the content is still too tall, the Play tab scales down, to 70 % at most. The result panel scrolls inside the table. | User request in chat, 0.34.2 |
 | T49 | Tooltips. Cards, buttons, gems, counters, piles and structures show a tooltip on hover, on keyboard focus, and on press and hold. The texts quote the rules in force. | User request in chat, 0.34.2 |
 | T50 | A tower or a market also shows as a text mark in the seat line of its owner. The version line shows the short build commit. Each change raises the version. | User request in chat, 0.34.2 |
+| T51 | An open amendment always shows in the strip above the table, also after a new game starts. The strip has a Details button that opens the amendment, with its actions. Each change of state shows as a notice. A proposal can have 4000 characters. | User request in chat, 0.34.3 |
 | T15 | The page marks each wild card in the hand of the user with a "wild" label. The flush has a chooser panel with a confirm step. | Implementation choice for ruleset 11 |
 
 ## Amendment log
@@ -448,3 +449,4 @@ The initial rules do not say how a turn works. The defaults fill that gap so tha
 | 0.34.0 | 33 | 2026-12-19 | Amendment 34: the merchant and the market (§29, §2 changed). New default D29. Merchant card, market panel and market drawing (T46). |
 | 0.34.1 | 33 | 2026-12-19 | Migration from the artifact page to a local web service (T47). Server-side state, sign-in, tabs for play, rules, settings and chat, agent roles, and the simulation gate. No rule change. D12 and D19 name the server as the store. |
 | 0.34.2 | 33 | 2026-12-19 | The table fits the browser window (T48). Tooltips (T49). Text marks for towers and markets, and the build commit in the version line (T50). No rule change. |
+| 0.34.3 | 33 | 2026-12-19 | Feedback on an open amendment in the strip, with a Details panel and notices (T51). No rule change. |
