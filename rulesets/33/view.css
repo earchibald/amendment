@@ -566,3 +566,8 @@ dialog.log :focus-visible { outline-color: var(--red); }
   .flush-show .spark { display: none; }
   .flush-show .stage { animation: veil 2.4s ease both; }
 }
+
+/* Structure marks in the seat line */
+.chips { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+.chip { border-radius: 999px; padding: 1px 9px; font-size: 13px; font-weight: 700; color: var(--ink); background: var(--brass); white-space: nowrap; }
+@media (max-width: 640px) { .chip { font-size: 11px; padding: 0 6px; } }

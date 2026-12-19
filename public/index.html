@@ -38,12 +38,12 @@
   <header class="top">
     <h1 class="brand">Amend<em>ment</em></h1>
     <div class="tabs" role="tablist" aria-label="Sections">
-      <button role="tab" id="t-play" aria-controls="p-play" aria-selected="true">Play</button>
-      <button role="tab" id="t-rules" aria-controls="p-rules" aria-selected="false" tabindex="-1">Rules</button>
-      <button role="tab" id="t-settings" aria-controls="p-settings" aria-selected="false" tabindex="-1">Settings</button>
-      <button role="tab" id="t-chat" aria-controls="p-chat" aria-selected="false" tabindex="-1">Chat<span class="badge" id="chat-badge" hidden></span></button>
+      <button role="tab" id="t-play" data-tip="The card table" aria-controls="p-play" aria-selected="true">Play</button>
+      <button role="tab" id="t-rules" data-tip="The rules in force, the defaults, the controls and the record of amendments" aria-controls="p-rules" aria-selected="false" tabindex="-1">Rules</button>
+      <button role="tab" id="t-settings" data-tip="Password, preferences, agents and roles, rulesets, backup" aria-controls="p-settings" aria-selected="false" tabindex="-1">Settings</button>
+      <button role="tab" id="t-chat" data-tip="A direct line to Claude Code in the game repository" aria-controls="p-chat" aria-selected="false" tabindex="-1">Chat<span class="badge" id="chat-badge" hidden></span></button>
     </div>
-    <span class="who" id="who"></span>
+    <span class="who" id="who" data-tip="The account that is signed in. Sign out in Settings."></span>
   </header>
   <div id="panels">
     <section role="tabpanel" id="p-play" aria-labelledby="t-play">

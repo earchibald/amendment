@@ -157,3 +157,7 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .sheet dt .fx { position: static; display: inline-grid; vertical-align: -3px; --cw: 62px; color: #fff; }
 /* A long proposal scrolls inside its box, so the buttons stay near. */
 .amend blockquote { max-height: 38dvh; overflow-y: auto; }
+/* Tooltip */
+#tip { position: fixed; z-index: 80; max-width: min(380px, calc(100vw - 12px)); padding: 9px 12px; border-radius: 10px; background: #0b1418; color: #eef4f3; border: 1px solid rgba(227,183,88,.6); box-shadow: 0 10px 28px rgba(0,0,0,.55); font-size: 13.5px; line-height: 1.4; pointer-events: none; text-align: left; }
+#tip b { display: block; color: var(--brass); }
+#tip p { margin: 5px 0 0; }

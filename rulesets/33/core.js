@@ -1,5 +1,5 @@
 // Ruleset 33: constants and pure rule helpers. The engine (server) and the view (browser) both import this file.
-export const VERSION = '0.34.1';
+export const VERSION = '0.34.2';
 export const RULESET = 33;
 export const LOSER_GEMS = 3;
 export const PAY_COST = 5;

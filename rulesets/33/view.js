@@ -9,6 +9,15 @@ export async function mount(root, api) {
     await new Promise(done => { link.onload = link.onerror = done; document.head.appendChild(link); });
   }
   root.innerHTML = await (await fetch(new URL('./view.html', import.meta.url))).text();
+  // Tooltips: the shell shows the text in data-tip. The rule texts come from rules.json, so they stay correct.
+  const RULE = {};
+  try {
+    const doc = await (await fetch(new URL('./rules.json', import.meta.url))).json();
+    const plain = document.createElement('div');
+    for (const r of doc.rules || []) { plain.innerHTML = r.html; RULE[r.id] = plain.textContent.replace(/\s+/g, ' ').trim(); }
+  } catch { /* no rule texts: the tooltips show the short lines only */ }
+  const rule = n => RULE['\u00a7' + n] ? `\u00a7${n}. ${RULE['\u00a7' + n]}` : '';
+  const tip = (el, ...lines) => { if (!el) return; const t = lines.filter(Boolean).join('\n'); if (t) el.dataset.tip = t; else delete el.dataset.tip; el.removeAttribute('title'); };
   const ctx = { get state() { return state; }, get gems() { return gems; } };
   const { topCard, matches, isWild, flushSuits, isLegal, legalMoves, turnLine, pickCounts, pickWords, canForce, canBuild } = bindRules(ctx);
 
@@ -129,7 +138,9 @@ export async function mount(root, api) {
         const b = wrap.querySelector('b');
         b.textContent = gems[p][colour];
         if (bumped === p + colour) b.className = 'bump';
-        wrap.title = `${colour === 'green' ? 'Green' : 'Blue'} gems`;
+        const whose = p === 'you' ? 'You have' : 'Claude has';
+        if (colour === 'green') tip(wrap, `Green gems: ${whose} ${gems[p].green}`, rule(9), 'Uses: 5 gems to skip a pick-up (\u00a710), 10 gems to make the opponent draw 2 cards (\u00a722), 3 gems to build a tower (\u00a726).');
+        else tip(wrap, `Blue gems: ${whose} ${gems[p].blue}`, rule(9), rule(11));
         el.appendChild(wrap);
       }
     }
@@ -212,16 +223,16 @@ export async function mount(root, api) {
 
   // Marks for cards with an effect: wild (§8, §13), queen (§14), 2 (§15), king (§16).
   const FX = {
-    wild: { key: 'wild', glyph: '\u2605', word: 'wild', say: 'wild' },
-    reverse: { key: 'reverse', glyph: '\u21C5', word: 'reverse', say: 'reverses the pile' },
-    give: { key: 'give', glyph: '\u2193', word: 'give', say: 'gives the bottom card to the opponent' },
-    thief: { key: 'thief', glyph: '\u263E\uFE0E', word: 'steal', say: 'matches any card and takes up to 3 points from the opponent' },
-    builder: { key: 'builder', glyph: '\u265C\uFE0E', word: 'build', say: 'matches any card, or builds a tower for 3 green gems' },
-    merchant: { key: 'merchant', glyph: '\u2696\uFE0E', word: 'market', say: 'opens a market for one rank' },
-    market: { key: 'market', glyph: '+', word: '+1 pt', say: 'market card: 1 point, or 1 card from the deck on a rank match' },
-    joker: { key: 'joker', glyph: '\u21BB', word: 'wheel', say: 'matches any card and spins the wheel' },
-    pass: { key: 'pass', glyph: '\u21C4', word: 'pass', say: 'the player with more cards gives one card' },
-    skip: { key: 'skip', glyph: '\u00D7', word: 'skip', say: 'the opponent misses a turn' },
+    wild: { rule: 8, key: 'wild', glyph: '\u2605', word: 'wild', say: 'wild' },
+    reverse: { rule: 14, key: 'reverse', glyph: '\u21C5', word: 'reverse', say: 'reverses the pile' },
+    give: { rule: 15, key: 'give', glyph: '\u2193', word: 'give', say: 'gives the bottom card to the opponent' },
+    thief: { rule: 25, key: 'thief', glyph: '\u263E\uFE0E', word: 'steal', say: 'matches any card and takes up to 3 points from the opponent' },
+    builder: { rule: 26, key: 'builder', glyph: '\u265C\uFE0E', word: 'build', say: 'matches any card, or builds a tower for 3 green gems' },
+    merchant: { rule: 29, key: 'merchant', glyph: '\u2696\uFE0E', word: 'market', say: 'opens a market for one rank' },
+    market: { rule: 29, key: 'market', glyph: '+', word: '+1 pt', say: 'market card: 1 point, or 1 card from the deck on a rank match' },
+    joker: { rule: 21, key: 'joker', glyph: '\u21BB', word: 'wheel', say: 'matches any card and spins the wheel' },
+    pass: { rule: 17, key: 'pass', glyph: '\u21C4', word: 'pass', say: 'the player with more cards gives one card' },
+    skip: { rule: 16, key: 'skip', glyph: '\u00D7', word: 'skip', say: 'the opponent misses a turn' },
   };
   function effectsOf(id) {
     const r = rk(id), out = [];
@@ -247,7 +258,46 @@ export async function mount(root, api) {
     const idx = `<b>${RANKS[rk(id)]}</b><i>${s.glyph}</i>`;
     el.innerHTML = `<span class="idx" aria-hidden="true">${idx}</span><span class="pip" aria-hidden="true">${s.glyph}</span><span class="idx br" aria-hidden="true">${idx}</span>`;
     if (fx.length) el.insertAdjacentHTML('beforeend', `<span class="fx" aria-hidden="true">${fx.map(f => `<i class="f-${f.key}">${f.glyph}</i>`).join('')}</span>`);
+    if (state) {
+      const lines = fx.map(f => f.key === 'wild' && rk(id) !== 0 ? rule(13) : rule(f.rule));
+      if (isThief(id)) lines.push(rule(28));
+      if (isSpecial(id)) lines.push(rule(27));
+      tip(el, cardName(id), ...(lines.length ? [...new Set(lines)] : ['No special effect. ' + rule(5).split('. ').slice(1, 2).join('') + '.', rule(6)]));
+    }
     return el;
+  }
+
+  function tips() {
+    const { hands, pile } = state;
+    for (const p of ['you', 'claude']) {
+      const who = p === 'you' ? 'You hold' : 'Claude holds';
+      tip($('count-' + p), `${who} ${hands[p].length} ${hands[p].length === 1 ? 'card' : 'cards'}`, rule(1));
+      tip($('pill-' + p), state.over ? 'The game is over.' : state.turn === p ? (p === 'you' ? 'It is your turn.' : 'It is the turn of Claude.') : (p === 'you' ? 'You wait for Claude.' : 'Claude waits for you.'), 'Discard a card that matches, pick up, or draw from the deck.');
+      tip($('pts-' + p), $('pts-' + p).getAttribute('aria-label'), rule(24));
+      tip($('wins-' + p), `Games that ${p === 'you' ? 'you' : 'Claude'} won, all time`, rule(3), rule(4));
+    }
+    tip($('fan'), `The hand of Claude: ${hands.claude.length} ${hands.claude.length === 1 ? 'card' : 'cards'}, face down`);
+    const lbl = id => { const e = $(id); return e ? (e.getAttribute('aria-label') || e.textContent.trim()) : ''; };
+    tip($('deck'), lbl('deck'), rule(19));
+    tip($('pile'), pile.length ? `Discard pile: ${pile.length} ${pile.length === 1 ? 'card' : 'cards'}` : 'Discard pile: empty', rule(5), rule(6));
+    tip($('bottom-card'), 'The bottom card of the discard pile', rule(14), rule(15));
+    tip($('pile-count'), 'The counts of the piles, and the wild cards. Click to show the play history.', rule(8));
+    tip($('status'), 'The last play, and the 3 plays before it. Click to show the full play history.');
+    tip($('btn-pickup'), lbl('btn-pickup'), rule(5), rule(7));
+    tip($('btn-pay'), lbl('btn-pay'), rule(10));
+    tip($('btn-flip'), 'Coin flip: costs 1 blue gem', rule(11), 'You confirm before the gem is spent.');
+    tip($('coin'), 'The result of the last coin flip', rule(11));
+    tip($('btn-build'), lbl('btn-build'), rule(26));
+    tip($('btn-force'), lbl('btn-force'), rule(22));
+    for (const b of $('flush-row').querySelectorAll('button')) tip(b, b.textContent.replace('\u2026', ''), rule(13), 'You confirm and choose the number first.');
+    tip($('grave'), lbl('grave'));
+    for (const w of ['you', 'claude']) tip($('wall-' + w), lbl('wall-' + w), rule(23));
+    for (const e of root.querySelectorAll('.courts [title]')) tip(e, e.getAttribute('title'), e.classList.contains('tower') ? (e.querySelector('.site-card.m') ? rule(29) : rule(26)) : rule(13));
+    tip($('btn-sound'), 'Sound: ' + ($('btn-sound').getAttribute('aria-pressed') === 'true' ? 'on' : 'off'), 'Click to change.');
+    tip($('btn-four'), 'Four-colour suits: ' + ($('btn-four').getAttribute('aria-pressed') === 'true' ? 'on' : 'off'), 'Diamonds show in blue and clubs in green, so the four suits are easier to tell apart.');
+    tip($('btn-new'), 'Start a new game', state.over ? '' : 'When a game is in progress, you confirm first. The game in progress then ends with no winner.');
+    tip($('record'), 'Games won, all time', rule(3));
+    tip($('meta-ver'), 'The version of the game, the build commit in brackets, and the number of the ruleset', 'Each change raises the version. Each amendment gives a new ruleset.');
   }
 
   function render() {
@@ -500,6 +550,7 @@ export async function mount(root, api) {
     renderGems();
     renderResult();
     renderRecord();
+    tips();
   }
 
   function trio(suit) {
@@ -516,6 +567,14 @@ export async function mount(root, api) {
       const tw = (state.towers && state.towers[p]) || 0;
       const mk = (state.markets && state.markets[p]) || [];
       host.hidden = !mine.length && !tw && !mk.length;
+      // A plain text mark in the seat line, so a structure always shows, also when the drawing does not.
+      let chips = $('chips-' + p);
+      if (!chips) { chips = document.createElement('span'); chips.id = 'chips-' + p; chips.className = 'chips'; $('wins-' + p).after(chips); }
+      chips.textContent = '';
+      chips.hidden = !tw && !mk.length;
+      const whose = p === 'you' ? 'you' : 'Claude';
+      if (tw) { const c = document.createElement('span'); c.className = 'chip'; c.textContent = `\u265C\uFE0E ${tw === 1 ? 'Tower' : tw + ' towers'} +${tw}`; tip(c, `${tw === 1 ? 'A tower stands' : tw + ' towers stand'} on the side of ${whose}`, `Each award of points to ${whose} is ${tw} ${tw === 1 ? 'point' : 'points'} higher.`, rule(26), rule(28)); chips.appendChild(c); }
+      for (const r of mk) { const c = document.createElement('span'); c.className = 'chip'; c.textContent = `\u2696\uFE0E Market ${RANKS[r]}`; tip(c, `A market for ${RANK_NAMES[r].toLowerCase()}s stands on the side of ${whose}`, rule(29)); chips.appendChild(c); }
       host.textContent = '';
       mk.forEach(r => {
         const t = document.createElement('div');
@@ -797,7 +856,7 @@ export async function mount(root, api) {
   $('pile-count').addEventListener('click', openLog);
   $('log-close').addEventListener('click', () => $('log').close());
   $('log').addEventListener('click', e => { if (e.target === $('log')) $('log').close(); });
-  $('meta-ver').textContent = `Version ${VERSION} \u00b7 Ruleset ${RULESET}`;
+  $('meta-ver').textContent = `Version ${VERSION}${api.build ? ` (${api.build})` : ''} \u00b7 Ruleset ${RULESET}`;
   /* ---------- Steps from the server ---------- */
   const setFlag = {
     justPlayed: v => { justPlayed = v; }, pileFlip: v => { pileFlip = v; }, handSwap: v => { handSwap = v; },

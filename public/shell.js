@@ -145,6 +145,7 @@ async function start() {
 
 /* ---------- Game: the view of the ruleset, and steps from the server ---------- */
 const api = {
+  get build() { return (boot && boot.system && boot.system.build) || ''; },
   get prefs() { return me.user.prefs; },
   setPref(k, v) { me.user.prefs[k] = v; put('/prefs', { [k]: v }); },
   async intent(intent) {
@@ -314,7 +315,7 @@ function connect() {
   es = new EventSource(API + '/events');
   const on = (type, fn) => es.addEventListener(type, e => fn(JSON.parse(e.data)));
   on('hello', d => {
-    if (d.api !== boot.system.api || d.server !== boot.system.server) return toast('The server changed. Load the page again.', { label: 'Reload', run: () => location.reload() });
+    if (d.api !== boot.system.api || d.server !== boot.system.server || (d.build || '') !== (boot.system.build || '')) return toast('The server changed. Load the page again.', { label: 'Reload', run: () => location.reload() });
     resync(); // at each connection, get the current state. Steps then arrive on this stream.
   });
   on('game.step', feed);
@@ -520,4 +521,67 @@ $('chat-new').addEventListener('click', () => post('/chat/new'));
 (async () => {
   const r = await get('/me');
   if (r.ok) enter(r); else showGate('login');
+})();
+
+// Tooltips. An element shows one when it has data-tip, a title, or (for a control) an aria-label.
+// Mouse: hover. Keyboard: focus. Touch: press and hold. The first line is the heading.
+(() => {
+  const box = document.createElement('div');
+  box.id = 'tip'; box.setAttribute('role', 'tooltip'); box.hidden = true;
+  document.body.appendChild(box);
+  let cur = null, timer = 0, touchAt = 0;
+  const textOf = el => {
+    if (el.dataset.tip) return el.dataset.tip;
+    const t = el.getAttribute('title');
+    if (t) { el.dataset.tip = t; el.removeAttribute('title'); return t; } // no second, native tooltip
+    if (el.matches('button, a, [role=img], [role=tab], input, select') ) {
+      const a = el.getAttribute('aria-label');
+      if (a && a.trim() !== el.textContent.trim()) return a;
+    }
+    return '';
+  };
+  const find = node => {
+    for (let el = node instanceof Element ? node : null; el && el !== document.body; el = el.parentElement) {
+      if (el.id === 'tip') return null;
+      if (textOf(el)) return el;
+    }
+    return null;
+  };
+  function place() {
+    if (!cur || !cur.isConnected) return hide();
+    const r = cur.getBoundingClientRect(), b = box.getBoundingClientRect(), gap = 8;
+    let top = r.top - b.height - gap;
+    if (top < 6) top = r.bottom + gap;
+    if (top + b.height > innerHeight - 6) top = Math.max(6, innerHeight - b.height - 6);
+    const left = Math.min(Math.max(6, r.left + r.width / 2 - b.width / 2), innerWidth - b.width - 6);
+    box.style.left = Math.round(left) + 'px'; box.style.top = Math.round(top) + 'px';
+  }
+  function show(el) {
+    const [head, ...rest] = textOf(el).split('\n');
+    box.textContent = '';
+    const h = document.createElement('b'); h.textContent = head; box.appendChild(h);
+    for (const line of rest) { const p = document.createElement('p'); p.textContent = line; box.appendChild(p); }
+    box.hidden = false; cur = el; place();
+  }
+  function hide() { clearTimeout(timer); timer = 0; cur = null; box.hidden = true; }
+  function plan(el, ms) {
+    if (el === cur) return;
+    hide();
+    if (el) timer = setTimeout(() => { if (el.isConnected) show(el); }, ms);
+  }
+  document.addEventListener('pointerover', e => { if (e.pointerType !== 'touch' && Date.now() - touchAt > 800) plan(find(e.target), 450); });
+  document.addEventListener('pointerout', e => { if (e.pointerType !== 'touch' && !find(e.relatedTarget)) hide(); });
+  document.addEventListener('focusin', e => { if (e.target.matches && e.target.matches(':focus-visible')) plan(find(e.target), 600); });
+  document.addEventListener('focusout', hide);
+  document.addEventListener('pointerdown', e => {
+    hide();
+    if (e.pointerType === 'touch') { touchAt = Date.now(); plan(find(e.target), 550); }
+  }, true);
+  let quiet = 0; // after a press-and-hold that showed a tooltip, the release is not a click
+  for (const type of ['pointerup', 'pointercancel']) document.addEventListener(type, e => { if (e.pointerType === 'touch') { if (cur) { quiet = Date.now() + 500; setTimeout(hide, 3500); } else hide(); } }, true);
+  document.addEventListener('click', e => { if (Date.now() < quiet) { e.preventDefault(); e.stopPropagation(); quiet = 0; } }, true);
+  document.addEventListener('contextmenu', e => { if (cur && Date.now() - touchAt < 5000) e.preventDefault(); }, true);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' || !e.key.startsWith('Arrow') && e.key !== 'Tab' && e.key !== 'Shift') hide(); }, true);
+  addEventListener('scroll', hide, true);
+  addEventListener('resize', hide);
 })();

@@ -3,6 +3,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
+import { execFileSync } from 'node:child_process';
 import { loadConfig, ROOT, SERVER_VERSION, API_VERSION } from './config.js';
 import { openDb, schemaVersion, backup, getSetting, setSetting, audit } from './db.js';
 import { Auth, PASSWORD_RULES } from './auth.js';
@@ -51,7 +52,16 @@ export async function createApp(overrides = {}) {
       res.end(data);
     });
   };
-  const systemInfo = () => ({ server: SERVER_VERSION, api: API_VERSION, node: process.version, schema: schemaVersion(db), host: cfg.host, port: cfg.port, dataDir: cfg.dataDir, startedAt: started });
+  // The short id of the commit that the server directory is at. Read again after 5 s, so a pull shows without a restart.
+  let buildAt = 0, buildId = '';
+  const build = () => {
+    if (Date.now() - buildAt > 5000) {
+      buildAt = Date.now();
+      try { buildId = execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: ROOT, encoding: 'utf8', timeout: 2000, stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { buildId = ''; }
+    }
+    return buildId;
+  };
+  const systemInfo = () => ({ server: SERVER_VERSION, build: build(), api: API_VERSION, node: process.version, schema: schemaVersion(db), host: cfg.host, port: cfg.port, dataDir: cfg.dataDir, startedAt: started });
   const started = Date.now();
 
   const routes = [];
@@ -86,10 +96,10 @@ export async function createApp(overrides = {}) {
   });
 
   /* ---------- Start data and events ---------- */
-  on('GET', '/api/v1/bootstrap', {}, c => ({ ...me(c.s), active: rulesets.active(), roles: roles(db), agents: agents.list(), chat: chat.status(c.s.user.id), system: { server: SERVER_VERSION, api: API_VERSION } }));
+  on('GET', '/api/v1/bootstrap', {}, c => ({ ...me(c.s), active: rulesets.active(), roles: roles(db), agents: agents.list(), chat: chat.status(c.s.user.id), system: { server: SERVER_VERSION, api: API_VERSION, build: build() } }));
   on('GET', '/api/v1/events', { raw: true }, c => {
     c.res.writeHead(200, { ...HEADERS, 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-store', 'X-Accel-Buffering': 'no' });
-    c.res.write(`retry: 2000\nevent: hello\ndata: ${JSON.stringify({ api: API_VERSION, server: SERVER_VERSION, active: rulesets.active() })}\n\n`);
+    c.res.write(`retry: 2000\nevent: hello\ndata: ${JSON.stringify({ api: API_VERSION, server: SERVER_VERSION, build: build(), active: rulesets.active() })}\n\n`);
     hub.add(c.s.user.id, c.res);
   });
 
